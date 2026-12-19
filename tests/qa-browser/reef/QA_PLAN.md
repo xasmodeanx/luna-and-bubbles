@@ -1,0 +1,48 @@
+# Reef adventure browser plan
+
+Use the [journeys](../../../CONOPS.md), [expected results](../../../VERIFICATION.md) and [voice checks](../../../VOICE.md). Record the tested commit, address, browser, window size, input, method and result. A failed check and an unrun check have different meanings.
+
+## Setup
+
+Use Node with Playwright resolvable by Node and Chrome installed. The [release record](../../../RELEASE.md#baseline) lists the tested versions. Install test tools separately from the public tree. Check availability with `node -p "require('playwright/package.json').version"`. Use disposable browser contexts, no personal saves, no extensions and no signed-in profiles.
+
+Run from the game root. The first command uses a file URL. Use the second only to test an authorized deployment. An isolated static server at a project subpath can replace the URL for rehearsal.
+
+```sh
+node playtest.cjs
+node playtest.cjs https://xasmodeanx.github.io/luna-and-bubbles/
+```
+
+Expect exit zero and successful output for the following groups. A missing browser is a blocked run. Preserve a sanitized failing step before changing anything.
+
+## Automated replay
+
+| Group | Conditions and expected observations |
+| --- | --- |
+| Guided · S1 to S4, S6 | 1056 × 594 keyboard and 360 × 740 emulated touch. Start, feed, open the ruby, greet Sharky, reach four, reload, find five, build and check the win. Visit the pool, TV, wardrobe and desk. Check restored picture data, hair and clue. Cancel and then confirm reset on disposable data. Check interrupted touch. Covers parts of T01 to T05, T11, T12, T18, T21, T24, T28, T29, T32, T39, T43, T45 and T47. |
+| Free swim · S2 to S4 | 390 × 844. Resume near clams with one ruby and no shark. Pick up the second gem despite the arrow. Repeat on other clams, build without Sharky and keep a TV hint while collecting elsewhere. Meet Sharky afterwards. T03, T04, T07 and T28. |
+| Storage · S6 | 320 × 568. Try malformed JSON, a newer tab and unavailable storage. Check ordinary play preserves unreadable data, the older tab stops writing and temporary play remains possible. T05. |
+| Expansion · S2 to S5 | 360 × 760. Use synthetic saves and a fixed clock. Try 44,999 and 45,000 ms, then repeat to five from two clams. Check win and a refused purchase. Migrate an old ten-find palace, swim near the last clam, use Home, buy music and guest rooms, revisit and reload. From another fixture buy the aquarium, feed fish and check an empty TV target recovers at refill. T03, T08 to T12, T43 and T49. |
+| Hosted · S7 | Repeat on the project URL. Confirm a fresh page needs no login, every asset loads with the expected bytes and the first action works. T06. |
+
+Guided steering reads the game's own objective. A fixture can place Luna near a target. Neither proves independent navigation across the whole map. Assertions on state cannot establish what a person perceived.
+
+## Extra
+
+This additional replay uses a clean file export, Chrome with emulated touch at 320 × 568 and a controlled wall clock. It is separate from the routine runner.
+
+1. Resume a synthetic dive with both friends, empty art and no discoveries at (430, 276). Check the greeting names Luna. Open the ruby clam. Advance the clock by 45 seconds and open the same clam again. Repeat until six pickups from that one index.
+2. At four and five, copy the current test state, change only the position to (1450, 445) and resume. Check the building action is absent at four and present at five. Resume the original test state after each check. Build at six and expect one left and a win message.
+3. Keep the built state and set lifetime earnings to 14 in the disposable save. Return Home. Buy the guest room, music room and aquarium in order. Expect balances of six, three and zero. Reload, enter each once more and verify three owned rooms and zero balance. This isolates pricing from the separate challenge of earning every gem in one continuous swim.
+
+## Human replay
+
+1. Start at 320 × 568, then rotate and repeat on a larger screen. Try a physical phone as well as keyboard. Compare the title, diver, opening, nest, crumbs and first gem against T13 through T25 and T32 through T34. Pause, resume and release a touch midway. Check aim, contrast, line length and clipping.
+2. Skip the arrow after the ruby. Swim east and down from the nest without a fixture, then back. Identify sharks, other fish, eels, arches and jellyfish. Try the tail trick with sound on and muted. Check paths recover and identify the two laughs separately. T07, T08 and T26 through T31.
+3. Stop over an empty shell. Expect no automatic farming. Swim back after refill. Check single-color repeats where feasible, build with a surplus and observe the actual debit, message and confetti. Compare the tower statue and passage in both directions. T03, T04, T09, T11, T12 and T35 through T41.
+4. Check each room against T42 through T48. Read the TV clue, follow it and try an empty reef. Draw with all tools, undo, erase, hang and return. Inspect the actual wall and wardrobe. Earn and buy all three rooms in one dive. Verify each activity and a free revisit after reload. T10 and T49.
+5. Check focus, spoken status, silent play, disabled storage and shared-device warnings. Verify labels still match the available action after a delay or scene change. Complete S6 without overwriting real data. Record unanswered questions separately from failures.
+
+## Records
+
+From the [entry point](../../../README.md), locate a rule, its rationale, a journey, an implementation location and the actual scope of evidence. Compare an older version in the change record. Ask a new reader what to do next. Check a narrow screen and a desktop. Follow the [maintenance instructions](../../../AGENTS.md) on a disposable copy. Simulate a changed condition and confirm the affected result would be marked stale. Preserve open experience findings until a person checks them.
