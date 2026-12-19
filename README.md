@@ -17,6 +17,8 @@ Swim past the starfish, make friends with Bubbles and Sharky, and find five gems
 
 Follow the gold arrow. Give Bubbles crumbs, then look for his backflip near the first ruby. The crumbs are pretend food in this story. Leave real marine animals to find their own food.
 
+Open the first clam with **Space** or **Open clam**. After that, swim right up to any sparkling clam to collect its gem automatically. You can also tap the clam or use Space nearby. You can meet Sharky whenever you like.
+
 Any five gems let you build. Swim through the secret tunnel to the pool. Try the TV for a treasure clue or visit the bedroom to dress up and draw. Use a pointer to draw, select **X** to erase and **Hang picture** to display your work. Can you find all ten gems?
 
 ## Coming back

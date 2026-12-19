@@ -1,5 +1,5 @@
 "use strict";
-// REEF-01 through REEF-06. The game runs without a server or a build step.
+// REEF-01 through REEF-07. The game runs without a server or a build step.
 const main = document.querySelector("main"),
   controls = document.querySelector("#controls"),
   statusEl = document.querySelector("#status");
@@ -485,24 +485,43 @@ function tornado() {
   say("Hee hee!  Blub blub blub!", 1.8);
 }
 function objective() {
-  if (!data.friend) return { ...nest, label: "Meet Bubbles", act: "Give crumbs" };
+  if (!data.friend) return { ...nest, type: "nest", label: "Meet Bubbles", act: "Give crumbs" };
   if (!data.taken.length) return shellGoal(0);
-  if (!data.shark) return { ...sharkHome, label: "Meet Sharky", act: "Say hello" };
-  if (autoTarget !== null) return shellGoal(autoTarget);
-  if (data.taken.length >= 5 && (!data.built || near(data, gate) < 72))
+
+  // REEF-03, REEF-07. A nearby find takes priority over the suggested destination.
+  const tasks = shells.map((_, i) => shellGoal(i)).filter((s) => !data.taken.includes(s.index));
+  tasks.sort((a, b) => near(data, a) - near(data, b));
+  if (tasks.length && closeEnough(tasks[0])) return tasks[0];
+  const shark = { ...sharkHome, type: "shark", label: "Meet Sharky", act: "Say hello" };
+  if (!data.shark && (closeEnough(shark) || data.taken.length === 1)) return shark;
+  // Leave the TV marker visible on exiting the pool, but allow a return through the door.
+  if (autoTarget !== null && near(data, gate) > 32) return shellGoal(autoTarget);
+  if (data.taken.length >= 5 && (!data.built || !tasks.length || near(data, gate) < 72))
     return {
       ...gate,
-      label: data.built ? "Moonlight Palace" : "Build Moonlight Palace",
+      type: "palace",
+      label:
+        !tasks.length && data.built
+          ? "All gems found!"
+          : data.built
+            ? "Moonlight Palace"
+            : "Build Moonlight Palace",
       act: data.built ? "Swim inside" : "Build palace",
     };
-  const tasks = shells.map((_, i) => shellGoal(i)).filter((s) => !data.taken.includes(s.index));
-  if (!tasks.length) return { ...gate, label: "All gems found!", act: "Swim inside" };
-  tasks.sort((a, b) => near(data, a) - near(data, b));
-
   return tasks[0];
 }
 function shellGoal(i) {
-  return { x: shells[i][0], y: shells[i][1], label: "Find a glowing clam", act: "Open clam", index: i };
+  return {
+    x: shells[i][0],
+    y: shells[i][1],
+    type: "clam",
+    label: "Find a glowing clam",
+    act: "Open clam",
+    index: i,
+  };
+}
+function gemCount() {
+  return `${data.taken.length} / ${data.built || data.taken.length > 5 ? shells.length : 5}`;
 }
 function closeEnough(goal) {
   return near(data, goal) < (goal.index == null ? 72 : 58);
@@ -511,13 +530,13 @@ function act() {
   if (mode !== "sea") return;
   const g = objective();
   if (!closeEnough(g)) return;
-  if (!data.friend) {
+  if (g.type === "nest") {
     data.friend = true;
     Object.assign(companions[0], nest);
     say("Blub blub! Bubbles is your buddy!");
     burst(nest.x, nest.y, "bubbles");
     chime([523, 659, 784]);
-  } else if (g.index !== undefined) {
+  } else if (g.type === "clam") {
     if (data.taken.includes(g.index)) return;
     prize = { x: g.x, y: g.y, kind: shells[g.index][2], at: t };
     data.taken.push(g.index);
@@ -530,9 +549,9 @@ function act() {
         ? "Five gems! Time to build a palace!"
         : data.taken.length === shells.length
           ? "All ten gems! Reef explorer!"
-          : `${name} found!  ${data.taken.length} / ${data.built ? 10 : 5}`,
+          : `${name} found!  ${gemCount()}`,
     );
-  } else if (!data.shark) {
+  } else if (g.type === "shark") {
     data.shark = true;
     Object.assign(companions[1], sharkHome);
     tornado();
@@ -576,6 +595,8 @@ function step(dt) {
     flip = t;
     chime([780, 1050]);
   }
+  // Keep the first ruby's tutorial. Later gems also pop out on contact.
+  if (g.type === "clam" && data.taken.length && near(data, g) <= 28) act();
   companions.forEach((p, i) => {
     const tx = data.x + (left ? 1 : -1) * (i ? 84 : 43),
       ty = data.y + (i ? 16 : -14);
@@ -734,7 +755,7 @@ function sea(dt) {
     close = closeEnough(g);
   panel(7, 8, 69, 25, "#0b1d50eb");
   gem(21, 20, 0, 0.85);
-  text(`${data.taken.length} / ${data.built ? 10 : 5}`, 52, 17);
+  text(gemCount(), 52, 17);
   const label = W < 310 && g.label === "Build Moonlight Palace" ? "Build the palace" : g.label,
     ww = label.length * 6 + 16;
   panel(W / 2 - ww / 2, 10, ww, 21, "#082054db");

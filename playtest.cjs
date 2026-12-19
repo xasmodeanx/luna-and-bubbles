@@ -33,16 +33,24 @@ async function run(browser, phone) {
     // REEF-01, REEF-02. Navigate to the marker via actual keyboard or touch input.
     const swim = async (expected) => {
       const deadline = Date.now() + 14500;
+      const before = await read("data.taken.length");
+      const automatic = before > 0 && expected === "Open clam";
       let fingerDown = false;
       while (Date.now() < deadline) {
-        const [x, y, px, py, w, h, act] = await read(
-          "(()=>{const g=objective();return [g.x-data.x,g.y-data.y,data.x-camX,data.y-camY,W,H,g.act]})()",
+        const [x, y, px, py, w, h, act, count] = await read(
+          "(()=>{const g=objective();return [g.x-data.x,g.y-data.y,data.x-camX,data.y-camY,W,H,g.act,data.taken.length]})()",
         );
+        // Contact removes the button immediately. Check the award, not the vanished control.
+        if (automatic && count !== before) {
+          await release();
+          assert.equal(count, before + 1);
+          return true;
+        }
         if (expected) assert.equal(act, expected);
-        if (Math.hypot(x, y) < 29) {
+        if (!automatic && Math.hypot(x, y) < 29) {
           await release();
           await page.waitForTimeout(125);
-          return act;
+          return false;
         }
         if (phone) {
           const m = Math.min(1, 92 / Math.hypot(x, y));
@@ -75,7 +83,7 @@ async function run(browser, phone) {
       throw Error("Navigation timed out");
     };
     const doAction = async (name) => {
-      await swim(name);
+      if (await swim(name)) return;
       await btn(name).waitFor({ timeout: 2000 });
       if (phone) await click(name);
       else await page.keyboard.press("Space");
@@ -210,9 +218,68 @@ async function storageChecks(browser) {
     await context.close();
   }
 }
+// REEF-03, REEF-07. Resume an earlier save at a real clam, independently of the quest arrow.
+async function freeSwim(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const get = (expr) => page.evaluate(expr);
+  const tap = (name) => page.getByRole("button", { name, exact: true }).tap({ timeout: 3000 });
+  const resumeAt = async (x, y, changes = {}) => {
+    await page.evaluate(
+      ([x, y, changes]) => {
+        const key = "luna-and-bubbles.v1";
+        const save = JSON.parse(localStorage.getItem(key)) || {
+          friend: true,
+          shark: false,
+          taken: [0],
+          art: [],
+        };
+        localStorage.setItem(key, JSON.stringify({ ...save, x, y, ...changes }));
+      },
+      [x, y, changes],
+    );
+    await page.reload();
+    await tap("Continue");
+  };
+  try {
+    await page.goto(url);
+    await resumeAt(748, 137);
+    await page.keyboard.press("Space");
+    assert.deepEqual(await get("data.taken"), [0, 1], "Second clam blocked before greeting Sharky");
+    await page.keyboard.press("Space");
+    assert.deepEqual(await get("data.taken"), [0, 1]);
+    await resumeAt(897, 435);
+    await tap("Open clam");
+    await resumeAt(1004, 326);
+    await page.keyboard.down("ArrowRight");
+    await page.waitForFunction("data.taken.includes(2)", null, { timeout: 3000 });
+    await page.keyboard.up("ArrowRight");
+    await page.keyboard.press("Space");
+    assert.deepEqual(await get("data.taken"), [0, 1, 8, 2]);
+    await resumeAt(1290, 193);
+    await page.waitForFunction("data.taken.length===5", null, { timeout: 3000 });
+    await resumeAt(1600, 309);
+    await page.waitForFunction("data.taken.length===6", null, { timeout: 3000 });
+    await resumeAt(1450, 445);
+    await tap("Build palace");
+    assert(await get("data.built && !data.shark"));
+    await resumeAt(2110, 358, { clue: 5 });
+    await page.waitForFunction("data.taken.includes(6)", null, { timeout: 3000 });
+    assert(await get("autoTarget===5 && data.taken.length===7"));
+    await resumeAt(1450, 445);
+    await tap("Swim inside");
+    assert.equal(await get("mode"), "Tunnel");
+    await resumeAt(615, 180);
+    await tap("Say hello");
+    assert(await get("data.shark && autoTarget===5"));
+    console.log("Out-of-order pickups, palace and late Sharky OK");
+  } finally {
+    await page.close();
+  }
+}
 async function test() {
   const b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome", headless: true });
   try {
+    await freeSwim(b);
     const result = await Promise.allSettled([run(b, true), run(b, false), storageChecks(b)]);
     for (const r of result) if (r.status === "rejected") throw r.reason;
   } finally {
