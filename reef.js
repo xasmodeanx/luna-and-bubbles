@@ -201,6 +201,9 @@ function water(camera, depth, home = false) {
     }
   }
   c.globalAlpha = 1;
+  if (!home && depth + H > 500) {
+    box(0, 0, W, H, gradient(465 - depth, 570, ["#26136700", "#3224766b", "#140f58b6"]));
+  }
   for (let i = 0; i < 115; i++) {
     const x = (r() * W * 2 + W * 10 - camera * 0.36 + sin(t + i) * 2) % W,
       y = (r() * H * 3 + H * 1000 - t * (1 + r() * 3)) % H;
@@ -334,4 +337,68 @@ function eel(x, y) {
   box(x + d - 5, y - 22, 3, 3, ink);
   box(x + d - 5, y - 22, 1, 1, white);
   box(x + d - 8, y - 17, 5, 1, ink);
+}
+
+// REEF-08. Landmarks in the eastern ruins and luminous water below the original reef.
+const arch = layer(260, 225, () => {
+  for (const x of [25, 203]) {
+    for (let j = 0; j < 10; j++) {
+      const a = x + round(sin(j * 5) * 2),
+        y = 42 + j * 17;
+      box(a, y, 33, 18, night);
+      box(a + 2, y + 1, 29, 15, "#335590");
+      box(a + 4, y + 1, 6, 15, "#4a95b7");
+      box(a + 12, y + 3, 15, 2, "#4377aa");
+      if (j % 3 === 0) sparkle(a + 17, y + 7, 3, "#79ffe2");
+    }
+    box(x - 7, 38, 48, 13, ink);
+    box(x - 6, 39, 46, 6, "#509bb8");
+    box(x - 8, 204, 50, 14, ink);
+    box(x - 7, 205, 48, 5, "#497fa2");
+    leaves(x + 17, 217, 53, rng(x), kelp);
+  }
+  poly(ink, 9, 39, 132, 0, 253, 39);
+  poly("#4486a5", 20, 36, 132, 5, 242, 36);
+  poly("#194173", 51, 33, 132, 10, 211, 33);
+  box(17, 36, 229, 4, "#38c9b2");
+  starfish(131, 23, 1.4, "#ffbc67");
+});
+function jelly(x, y, k) {
+  const r = round(13 + sin(t * 3 + x) * 2);
+  for (let i = -2; i <= 2; i++) {
+    for (let j = 0; j < 26; j++)
+      box(x + i * 4 + sin(j * 0.3 + t * 3 + i) * 3, y + 4 + j, 2, 2, j % 6 ? k : white);
+  }
+  oval(x, y, r + 5, 15, "#70f8ff27");
+  oval(x, y, r + 1, 11, ink);
+  oval(x, y, r, 10, k);
+  oval(x - 3, y - 5, 6, 3, "#ffffff66");
+  box(x - 6, y - 6, 4, 2, white);
+  for (let i = -1; i <= 1; i++) oval(x + i * 7, y + 7, 4, 3, "#ffdef7");
+  box(x - 5, y - 1, 2, 4, ink);
+  box(x + 4, y - 1, 2, 4, ink);
+  box(x - 1, y + 2, 3, 1, ink);
+}
+function oceanLife() {
+  for (const [x, y] of [
+    [2710, 188],
+    [3690, 547],
+    [4710, 345],
+    [4110, 869],
+  ]) {
+    if (abs(x - camX - W / 2) < W / 2 + 145) stamp(arch, x, y + 98);
+  }
+  for (let i = 0; i < 25; i++) {
+    const x = 355 + i * 189 + sin(t * 0.51 + i) * 26,
+      y = 628 + ((i * 237) % 360) + sin(t + 2 * i) * 17;
+    if (x < camX - 26 || x > camX + W + 26 || y < camY - 36 || y > camY + H + 26) continue;
+    jelly(round(x), round(y), ["#ff82d6", "#35dcf3", "#ac98fe"][i % 3]);
+  }
+  if (camY + H > 675) {
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 467) % worldW;
+      if (x < camX || x > camX + W) continue;
+      sparkle(x, 693 + ((i * 47) % 358), round(1 + sin(t * 2 + i)), "#85fbf3");
+    }
+  }
 }
