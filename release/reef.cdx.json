@@ -1,0 +1,115 @@
+{
+  "components": [
+    {
+      "bom-ref": "art.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e4fdad991451ecab64158314b5b62d66f924eee011e1be2b501b53515857067a"
+        }
+      ],
+      "name": "art.js",
+      "type": "file"
+    },
+    {
+      "bom-ref": "game.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "532618cf7e4daa315222e5c48186a87e3a3d9907f81826921a5ce8a636b844f5"
+        }
+      ],
+      "name": "game.css",
+      "type": "file"
+    },
+    {
+      "bom-ref": "game.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1caa09bf783b195264eddbd0fa91af9e5ba66a16987c91b94b16443c4226443d"
+        }
+      ],
+      "name": "game.js",
+      "type": "file"
+    },
+    {
+      "bom-ref": "index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b3635854b50caf22b43683cbf1978322a917ae379e186dddecbf3d16e97861a3"
+        }
+      ],
+      "name": "index.html",
+      "type": "file"
+    },
+    {
+      "bom-ref": "palace.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b9604937892ddd159422819cf4ce977a9653054c7efcc934ec4802c1e093d529"
+        }
+      ],
+      "name": "palace.js",
+      "type": "file"
+    },
+    {
+      "bom-ref": "reef.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1f94de85625f96e1a6bb503cf78c64e5461b327d77ee90e1bcce194664a25035"
+        }
+      ],
+      "name": "reef.js",
+      "type": "file"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "art.js"
+    },
+    {
+      "ref": "game.css"
+    },
+    {
+      "ref": "game.js"
+    },
+    {
+      "ref": "index.html"
+    },
+    {
+      "ref": "palace.js"
+    },
+    {
+      "dependsOn": [
+        "art.js",
+        "game.css",
+        "game.js",
+        "index.html",
+        "palace.js",
+        "reef.js"
+      ],
+      "ref": "reef"
+    },
+    {
+      "ref": "reef.js"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "reef",
+      "name": "luna-and-bubbles",
+      "type": "application",
+      "version": "8c6e70a2ef1fd72eb82add79134d8e43c6e6c399"
+    },
+    "timestamp": "2026-12-19T01:46:29.219135+00:00"
+  },
+  "serialNumber": "urn:uuid:abf01a36-252f-4af8-82bc-e505d3ea5d53",
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6"
+}
