@@ -15,7 +15,7 @@ The browser is the whole game. [index.html](index.html) loads [game.css](game.cs
 
 ## Movement and choices
 
-REEF-01, REEF-02, REEF-07 and REEF-08 depend on coordinate conversion, camera clamping and clearing held input on a scene change. The world is 5080 × 1120. The nest is at (385, 236), the ruby at (430, 276) and the gate at (1450, 445). Depth increases downward. Preserve the first ten shell indices and positions. Append new shells. Reordering remaps old discoveries, timers and clues.
+REEF-01, REEF-02, REEF-07 and REEF-08 depend on coordinate conversion, camera clamping and clearing held input on a scene change. The world is 5110 × 1120. The 22-pixel right margin gives a maximum swimming coordinate of 5088, up from 5058. Camera, companion bounds, fish wrapping and deep sparkles use the same width. The nest is at (385, 236), the ruby at (430, 276) and the gate at (1450, 445). Depth increases downward. Preserve the first ten shell indices and positions. Append new shells. Reordering remaps old discoveries, timers and clues.
 
 In the sea, `objective` offers the nest, then shell zero. After that, a nearby ready clam outranks a suggested shark, clue or building site. `step` and explicit input share `act`. The first ruby needs an action. Later contact within 28 logical pixels triggers a fresh find or a moving revisit. Remaining still over a previously visited shell does not continually earn gems. `lastHint` suppresses repeat flips at the same index. Review REEF-34 on a one-clam loop.
 
@@ -26,6 +26,12 @@ For REEF-03, REEF-09, REEF-10, REEF-11, REEF-12 and REEF-49, keep three quantiti
 * `taken` lists distinct clam indices. `earned` counts every successful pickup. A clam's `readyAt` is a wall-clock deadline in milliseconds, set to pickup time plus 45,000. Waiting across a reload works. Changing the device clock can change the wait.
 * `balance` subtracts five if built and three per distinct purchased room. With 11 earned, a palace and one extra room, three gems remain. `openRoom` checks ownership and funds. Returning costs nothing.
 * `built` records a win. A new purchase shows the celebration. A saved palace stays available without replaying the win. The TV prefers an undiscovered ready clam and falls back to a ready repeat or a wait message.
+
+## Room activities
+
+REEF-10, REEF-50, REEF-51 and REEF-52 use six stable room names in `extensions`. Keep the first three names as saved. The two-column menu shares the existing ownership and debit path. Owning all six plus the castle costs 23 lifetime gems. The new scenes use the same canvas and HTML controls. Each portrait button aligns to one scaled cinema card. Three 2.4-second shots use the game clock and animate the chosen friend. There is no recording or export.
+
+`freshToys` defines the defaults for the seat, moon, cast, playback, icing, topping and wrapper. Switching rooms keeps those in memory. A confirmed new game resets them. Reloading starts fresh. Only room ownership joins the existing save, so the bedroom picture is unaffected. Older clients may discard unfamiliar room names. Close older tabs before playing the new build.
 
 ## Home and saving
 

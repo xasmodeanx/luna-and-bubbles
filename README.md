@@ -23,11 +23,17 @@ Open the first clam with **Space** or **Open clam**. After that, swim right up t
 
 Collect **five gems** in any mix of rubies and emeralds. Follow the gold arrow to the palace site and choose **Build palace**. That spends five gems and wins the game. You can keep swimming after the confetti falls!
 
-Each clam grows another gem **45 seconds** after pickup. Look for the countdown near an empty clam. Swim back to it or open it again when the gem appears. Staying still over it will not collect it again. Repeat finds count. For an extra challenge, try to find all **30 clams**. Swim east to the sunken arches or down to the glowing jellyfish.
+Each clam grows another gem **45 seconds** after pickup. Look for the countdown near an empty clam. Swim back to it or open it again when the gem appears. Staying still over it will not collect it again. Repeat finds count. For an extra challenge, try to find all **30 clams**. Swim east to the sunken arches or down to the glowing jellyfish. You can swim about three more feet past the old eastern edge.
 
 ## More rooms
 
-Use **Home** after winning to travel through the straight tunnel to Bubbles' pool. The gem counter shows what you have left to spend. Select **More rooms** in the pool, living room or bedroom. Each extra room costs **three gems** once. Visit the guest room, play a song in the music room or feed the aquarium fish. Keep collecting to build all three.
+Use **Home** after winning to travel through the straight tunnel to Bubbles' pool. The gem counter shows what you have left to spend. Select **More rooms** in the pool, living room or bedroom. Each extra room costs **three gems** once. Visit the guest room, play a song in the music room or feed the aquarium fish. There are six extra rooms in all. Pick any room you like first.
+
+* **Moon Room** · Watch the moon shimmer through the glass, change its shape and swap seats with Bubbles.
+* **Starfish Cinema** · Tap each of the three pictures to choose Bubbles or Sharky. Press **Play movie**, then **Replay** or **Edit**.
+* **Seashell Bakery** · Try different frosting, toppings and wrappers on a shell-shaped cupcake. Each tap changes your cake right away.
+
+You can play in the rooms for free once you own them. When saving works, your rooms stay built. Your moon and seat choices, movie and cupcake reset when you reload the page or start a new game.
 
 The original rooms are included with the palace. Try the living room TV for a treasure clue or visit the bedroom to dress up and draw. Use a pointer to draw, select **X** to erase and **Hang picture** to display your work.
 

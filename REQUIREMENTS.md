@@ -15,9 +15,9 @@ A pickup is one gem collected, including a refill. A discovery is a distinct cla
 | REEF-05 | The game shall retain progress locally when browser storage is available. | Return to this browser with saving available to continue the dive, picture and clue. | Let players take breaks. |
 | REEF-06 | The game shall load from a static project URL. | Open the shared game link directly. | Keep the same entry point on different devices. |
 | REEF-07 | After the first ruby, each unopened clam shall award its gem on contact regardless of the navigation marker. | After the ruby, swim into any fresh clam even if the arrow points away. | Players can explore in their own order. |
-| REEF-08 | The explorable world shall extend to 5080 by 1120 logical pixels. | The map spans 5080 game pixels across and 1120 down. | Double the original width and depth. |
+| REEF-08 | The explorable world shall extend to 5110 by 1120 logical pixels. | Swim across 5110 game pixels and down 1120. | Add about three feet of room to swim east. |
 | REEF-09 | A collected clam shall replenish after 45 seconds. | Wait 45 seconds for a clam to grow another gem. | Support repeat dives. |
-| REEF-10 | Each of three additional rooms shall cost three gems once. | Each of the three extra rooms takes three gems the first time only. | Give later finds a purpose. |
+| REEF-10 | Each of six additional rooms shall cost three gems once. | Each of the six extra rooms takes three gems the first time only. | Give later finds a purpose. |
 | REEF-11 | Building the palace shall spend five gems. | Pay five gems to build Moonlight Palace. | The balance must show what remains for rooms. |
 | REEF-12 | Building the palace shall win the adventure. | Building the castle is the win. | Players asked how to finish. |
 | REEF-13 | The game shall identify itself as Luna and Bubbles, Treasure of the Deep. | Look for Luna and Bubbles and the subtitle Treasure of the Deep. | Make the shared game recognizable. |
@@ -57,10 +57,13 @@ A pickup is one gem collected, including a refill. A discovery is a distinct cla
 | REEF-47 | Players shall be able to hang their artwork on the bedroom wall. | Put your own picture up in the bedroom. | Make the room personal. |
 | REEF-48<br>Partial | The bedroom shall include a dressing room for changing and storing the full scuba kit. | Get dressed and keep all the dive gear in the bedroom dressing room. | Keep equipment in a dedicated place. |
 | REEF-49 | Players shall be able to collect gems for more rooms after winning. | Keep diving for room money after the castle is built. | Make the win the start of more exploration. |
+| REEF-50 | The Moon Room shall let Luna watch the moon through the glass from a cushion. | Sit on a cushion and watch the moon overhead. | Give Luna a quiet resting place. |
+| REEF-51 | Starfish Cinema shall play a movie with the player's choice of Bubbles or Sharky in each scene. | Pick a friend for each part and watch the movie. | Let the player direct the buddies' tricks. |
+| REEF-52 | Seashell Bakery shall let the player decorate a shell-shaped cupcake. | Choose decorations for your shell cupcake. | Make a treat that looks the way you like. |
 
 ## Lineage
 
-REEF-01 through REEF-11 carry forward the [earlier inventory and checks](CHANGELOG.md#rule-history). REEF-03 replaced the distinct-clam restriction. REEF-11 keeps the price and REEF-12 inherits the win. REEF-13 through REEF-49 recover design decisions and the continued play request. [Design](DESIGN.md) distinguishes the owner's brief, creative direction, play feedback and build choices. The inherited dimensions, interval and room pricing are current build policy.
+REEF-01 through REEF-11 carry forward the [earlier inventory and checks](CHANGELOG.md#rule-history). REEF-03 replaced the distinct-clam restriction. REEF-11 keeps the price and REEF-12 inherits the win. REEF-13 through REEF-49 recover design decisions and the continued play request. [Design](DESIGN.md) distinguishes the owner's brief, creative direction, play feedback and build choices. REEF-08 and REEF-10 keep their IDs as the length and room count change. REEF-50 through REEF-52 cover the new activities. The scale, refill interval and price are build choices.
 
 ## Open and retired
 

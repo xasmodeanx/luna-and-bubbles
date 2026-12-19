@@ -10,7 +10,7 @@ These journeys describe the experience to aim for. Compare the [known gaps](ROAD
 
 ## S2
 
-**Explore the reef.** With Bubbles beside her, Luna opens the nest clam, then swims wherever she likes. Follow a flip, swim past Sharky or stop to say hello. A spectator can enjoy the joke with the sound off. If a clam is empty, try a different one or return after the countdown. Success means a ruby first, then a second gem even while the arrow suggests Sharky. Ask “What happened to those fish?” after the tornado.
+**Explore the reef.** With Bubbles beside her, Luna opens the nest clam, then swims wherever she likes. Follow a flip, swim past Sharky or stop to say hello. A spectator can enjoy the joke with the sound off. At the eastern edge swim past the last clam, pause, return and turn west. If a clam is empty, try a different one or return after the countdown. Success means a ruby first, then a second gem even while the arrow suggests Sharky. Ask “What happened to those fish?” after the tornado.
 
 ## S3
 
@@ -23,6 +23,8 @@ These journeys describe the experience to aim for. Compare the [known gaps](ROAD
 ## S5
 
 **Add a room.** After winning, check the remaining gems and open More rooms. With too few, dive out for another gem. Buy a room once, play there, leave and revisit. If the save changes in another tab, stop and reload before another purchase. Success means the balance falls once and the room stays open to visit.
+
+**Play with the new rooms.** Sit with Bubbles and change the moon. Cast the three movie scenes, watch and edit the result. Decorate a cupcake and come back from another room. Each creation should stay as the player left it during the visit. Reload in the same browser with saving enabled. Expect the rooms to remain open and the creative controls to start fresh.
 
 ## S6
 

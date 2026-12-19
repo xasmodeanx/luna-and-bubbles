@@ -6,7 +6,7 @@ A nervous first swim becomes a friendship. The first ruby is right beside Bubble
 
 ## How to read this record
 
-This reconstructs the design conversation through the bigger-ocean request. **Luna** identifies the creative direction. **Owner** identifies the publishing and format brief. **Build** identifies a choice made in development. **Maybe** preserves a tentative idea even if it appeared in the game. **Gap** marks a difference or something that still needs a player to judge. See [history](CHANGELOG.md) for the earlier combined design and test record.
+This reconstructs the design conversation through the three new palace rooms. **Luna** identifies the creative direction. **Owner** identifies the publishing and format brief. **Build** identifies a choice made in development. **Maybe** preserves a tentative idea even if it appeared in the game. **Gap** marks a difference or something that still needs a player to judge. See [history](CHANGELOG.md) for the earlier combined design and test record.
 
 ## D1
 
@@ -46,6 +46,8 @@ Discover gems hidden in clams. Bubbles does little backflips to point them out. 
 
 **Build.** Open the first clam deliberately. Then touch a ready clam while swimming or open it nearby. The arrow is a suggestion. A previously visited clam can pay again after 45 seconds, including time away. Swimming back or opening it again collects the refill. Waiting motionless earns nothing automatically. The map grew from 2540 × 560 to 5080 × 1120 logical pixels. Ten clams became 30 with eastern arches and deeper jellyfish. Finding all 30 different clams is a bonus.
 
+**Luna's next swim.** Add about three feet at the far end for a little more horizontal swimming space. **Build.** A diver with fins spans roughly 50 logical pixels. Treating that as five fictional feet gives 30 extra pixels, for 5110 × 1120. This is an art scale, independent of the screen. All 30 clams and the palace stay in place.
+
 ## D5
 
 **Luna's home** · [S3](CONOPS.md#s3) · [S4](CONOPS.md#s4) · REEF-04, REEF-11, REEF-12, REEF-35, REEF-36, REEF-37, REEF-38, REEF-39, REEF-40
@@ -79,6 +81,14 @@ Black bed, black pillows, a desk to draw at underwater and a dressing room to ge
 Keep diving for gems to build more rooms. **Maybe** a guest room.
 
 **Build.** The guest room made it in, alongside a music room and aquarium. Spend three gems once per room in any order. Try the lamp, play a tune or feed the fish. The build chose the price, these activities, a continuing game after the win and a single local save per browser origin. See [S6](CONOPS.md#s6) for returning and sharing a device.
+
+## D9
+
+**Luna's next three rooms** · [S5](CONOPS.md#s5) · REEF-10, REEF-50, REEF-51, REEF-52
+
+Luna chose all three. In the Moon Room she can sit on a cushion under a glass dome and watch moonlight ripple through the water. Starfish Cinema lets her make a little movie starring Bubbles and Sharky. Seashell Bakery lets her decorate a shell-shaped cupcake.
+
+**Build.** Each room uses the same one-time three-gem price. Luna can swap seats with Bubbles and change the moon. Three pictures let her cast each shot and replay or edit the film. Frosting, toppings and wrappers each have four choices. The six-room menu lets players choose freely. Ownership saves with the dive. The new creative choices last until a page reload or a new game.
 
 ## Decision history
 
