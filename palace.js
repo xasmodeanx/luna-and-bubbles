@@ -1,6 +1,7 @@
 "use strict";
 // REEF-04. Rooms and the pool share a navigation strip with one clear way back to the reef.
-const places = ["Tunnel", "Lounge", "Bedroom", "Pool", "TV", "Desk", "Gear"];
+const extensions = ["Guest room", "Music room", "Aquarium"];
+const places = ["Tunnel", "Lounge", "Bedroom", "Pool", "TV", "Desk", "Gear", "Rooms", ...extensions];
 const teal = "#38ffeb";
 const palaceArt = layer(238, 216, () =>
   at(119, 202, () => {
@@ -124,6 +125,14 @@ function bedroom(x, y) {
 function palace() {
   const x = round(W / 2),
     y = round(H / 2);
+  if (mode === "Rooms") {
+    roomList(x, y);
+    return;
+  }
+  if (extensions.includes(mode)) {
+    visitRoom(x, y);
+    return;
+  }
   if (mode === "Desk") {
     desk();
     return;
@@ -151,7 +160,8 @@ function palace() {
     actor("diver", x + 42, y - 23, 1, false, -0.1, t, data.colors);
     fish(x - 54, y - 17, 3, 1.6);
     text("Reef TV", x, y - 109, gold, 2);
-    const idx = shells.findIndex((_, i) => !data.taken.includes(i));
+    let idx = shells.findIndex((_, i) => !data.taken.includes(i) && !waitSeconds(i));
+    if (idx < 0) idx = shells.findIndex((_, i) => !waitSeconds(i));
     const clue = [
       "by the nest",
       "above the red coral",
@@ -161,12 +171,16 @@ function palace() {
       "up in the sunbeams",
       "among the deep corals",
       "high on the far reef",
-      "near the sandy bottom",
-      "at the very end of the reef",
+      "below the shark crossing",
+      "at the edge of the coral reef",
     ];
     panel(x - 136, y + 7, 272, 62, night);
-    text(idx < 0 ? "Luna found every gem!" : "Look for a glowing clam", x, y + 17);
-    text(idx < 0 ? "What a dive!" : `${clue[idx]}!`, x, y + 32, gold);
+    const hint =
+      idx < 0
+        ? "Give them a few seconds"
+        : clue[idx] || (shells[idx][1] > 600 ? "in the jellyfish depths" : "on the eastern reef");
+    text(idx < 0 ? "More gems are growing!" : "Look for a glowing clam", x, y + 17);
+    text(`${hint}!`, x, y + 32, gold);
     text(idx < 0 ? "Time for another swim." : "I marked it for you!", x, y + 49);
     pill("Back", x, y + 96, () => change("Lounge"), 90, true);
     if (idx >= 0) autoTarget = idx;
@@ -210,11 +224,13 @@ function palace() {
   );
   text("Moonlight Palace", x, 12, gold, 2);
   text(mode === "Lounge" ? "Living room" : mode === "Pool" ? "Bubbles' pool" : mode, x, 33, white);
-  if (mode === "Lounge") pill("Watch TV", x, H - 71, () => change("TV"), 106, true);
+  if (mode === "Lounge") pill("Watch TV", x - 55, H - 71, () => change("TV"), 92, true);
   if (mode === "Bedroom") {
-    pill("Draw", x - 52, H - 71, () => change("Desk"), 90, true);
-    pill("Dress up", x + 52, H - 71, () => change("Gear"), 90, true);
+    pill("Draw", x - 95, H - 71, () => change("Desk"), 74, true);
+    pill("Dress up", x - 13, H - 71, () => change("Gear"), 79, true);
   }
+  const roomX = mode === "Pool" ? x : mode === "Bedroom" ? x + 82 : x + 53;
+  pill("More rooms", roomX, H - 71, () => change("Rooms"), 100, mode === "Pool");
   const choices = [
     ["Living room", "Lounge"],
     ["Bedroom", "Bedroom"],
@@ -223,19 +239,7 @@ function palace() {
   choices.forEach(([label, target], i) => {
     pill(label, x + (i - 1) * 91, H - 26, () => change(target), 86);
   });
-  pill(
-    "Dive out",
-    x + 91,
-    H - 26,
-    () => {
-      data.x = gate.x + 46;
-      data.y = gate.y;
-      change("sea");
-      storeGame();
-    },
-    86,
-    true,
-  );
+  pill("Dive out", x + 91, H - 26, diveOut, 86, true);
 }
 const paintColors = [
   "#fffce7",
@@ -397,4 +401,197 @@ function gear() {
     100,
     true,
   );
+}
+
+// REEF-10. Each optional room costs three gems once. The original three rooms stay open.
+function diveOut() {
+  data.x = gate.x + 46;
+  data.y = gate.y;
+  vx = vy = 0;
+  change("sea");
+  storeGame();
+}
+function openRoom(id) {
+  if (mode !== "Rooms" || !extensions.includes(id)) return;
+  if (data.rooms.includes(id)) {
+    change(id);
+    return;
+  }
+  if (balance() < roomCost) {
+    say("Find more gems in the reef!");
+    return;
+  }
+  if (stale || damaged) {
+    say("Check your save before building.");
+    return;
+  }
+  data.rooms.push(id);
+  storeGame();
+  if (stale) {
+    data.rooms.pop();
+    say("Save changed. Reload to sync.");
+    return;
+  }
+  change(id);
+  chime([523, 659, 784, 1047]);
+  say(volatile ? "Built for this visit only" : `${id} built! ${balance()} gems left`, 2);
+}
+function roomList(x, y) {
+  water(0, 260);
+  panel(x - 138, y - 132, 276, 264, night, 9);
+  panel(x - 135, y - 129, 270, 258, "#173668", 8);
+  text("More rooms", x, y - 112, gold, 2);
+  gem(x - 45, y - 78, 1, 0.85);
+  text(`${balance()} gems left`, x + 10, y - 81, teal);
+  extensions.forEach((id, i) => {
+    const cy = y - 42 + i * 44,
+      owned = data.rooms.includes(id);
+    panel(x - 127, cy - 19, 254, 38, "#09234f");
+    if (i === 0) starfish(x - 109, cy, 1, "#ff926a");
+    if (i === 1) note(x - 111, cy, pink);
+    if (i === 2) fish(x - 108, cy, 0, 0.9);
+    text(id, x - 50, cy - 9);
+    text(owned ? "Built" : `${roomCost} gems`, x - 50, cy + 4, owned ? teal : gold);
+    const verb = owned ? "Visit" : "Build";
+    const label = `${verb} ${id}`;
+    // Room names distinguish all three actions for screen readers and keyboard navigation.
+    button(
+      label,
+      x + 73,
+      cy,
+      89,
+      30,
+      () => openRoom(id),
+      (a, b, hot) => {
+        const enough = balance() >= roomCost;
+        panel(a - 45, b - 14, 90, 30, night);
+        panel(a - 43, b - 12, 86, 25, owned ? teal : enough ? gold : "#5771a0");
+        if (hot) box(a - 34, b - 11, 68, 2, white);
+        text(
+          !owned && !enough ? `Need ${roomCost - balance()} more` : verb,
+          a,
+          b - 3,
+          owned || enough ? ink : white,
+          1,
+          null,
+        );
+      },
+    );
+  });
+  pill("Pool", x - 56, y + 99, () => change("Pool"), 99);
+  pill("Dive out", x + 56, y + 99, diveOut, 99, true);
+}
+function note(x, y, k) {
+  oval(x - 2, y + 3, 4, 3, k);
+  box(x + 1, y - 8, 2, 12, k);
+  box(x + 3, y - 8, 5, 3, k);
+}
+let melody = -10,
+  feeding = -10,
+  lamp = true;
+function visitRoom(x, y) {
+  const guest = mode === "Guest room",
+    musicRoom = mode === "Music room";
+  box(0, 0, W, H, gradient(0, H, guest ? ["#21183f", "#90436c"] : ["#15215f", "#326399"]));
+  const s = Math.min(1.7, (W - 24) / 244, H / 303);
+  const floor = y + 43;
+  for (let i = 0; i < 10; i++) box(0, floor + i * 12, W, 12, i % 2 ? "#482e64" : "#62477a");
+  text(mode, x, 16, gold, 2);
+  at(
+    x,
+    floor,
+    () => {
+      oval(0, 1, 117, 12, "#221b48");
+      if (guest) {
+        oval(-36, -72, 36, 36, night);
+        oval(-36, -72, 32, 32, "#173574");
+        oval(-36, -71, 21, 22, "#fff692");
+        oval(-27, -77, 19, 21, "#173574");
+        for (let j = 0; j < 12; j++) sparkle(-94 + 17 * j, -106 + round(5 * sin(j * 4)), 2, gold);
+        for (const dir of [-1, 1]) {
+          box(dir * 62 - 38, -30, 76, 29, night);
+          panel(dir * 62 - 35, -34, 70, 24, "#fad7f1");
+          panel(dir * 62 - 34, -26, 68, 22, dir === 1 ? pink : "#0abbbb");
+          box(dir * 62 - 30, -24, 60, 3, white);
+          starfish(dir * 62, -13, 0.78, gold);
+        }
+        box(-18, -25, 36, 26, "#8b573e");
+        box(-20, -26, 40, 4, "#fdb663");
+        if (lamp) oval(0, -50, 25, 24, "#ffff8544");
+        box(-2, -44, 5, 19, gold);
+        poly(lamp ? "#fffda6" : "#975c97", -8, -56, 8, -56, 14, -39, -14, -39);
+        if (!lamp) box(-130, -114, 260, 127, "#0a094779");
+      } else if (musicRoom) {
+        panel(-80, -69, 160, 70, night);
+        box(-75, -63, 150, 34, "#542860");
+        for (let j = 0; j < 12; j++) {
+          const lit = t - melody < 2.4 && Math.floor((t - melody) * 5) === j;
+          box(-72 + j * 12, -28, 11, 22, lit ? gold : white);
+          if (j % 3 !== 2) box(-65 + j * 12, -28, 6, 12, ink);
+          if (j % 2 === 0) note(-66 + j * 12, -44 + sin(t * 5 + j) * 7, [teal, pink, gold][j % 3]);
+          if (lit) note(-66 + j * 12, -83, gold);
+        }
+        for (const dir of [-1, 1]) {
+          box(dir * 98 - 15, -51, 30, 51, night);
+          for (const h of [-38, -15]) {
+            oval(dir * 98, h, 11, 11, "#5a5ba4");
+            oval(dir * 98, h, t - melody < 2.4 ? round(7 + 2 * sin(t * 30)) : 7, 7, ink);
+            oval(dir * 98, h, 3, 3, pink);
+          }
+        }
+      } else {
+        panel(-119, -110, 238, 111, night);
+        panel(-115, -106, 230, 100, gradient(-106, 100, ["#28e3df", "#107bbe", "#353497"]));
+        for (let j = -3; j <= 3; j++)
+          leaves(j * 32, -7, 23 + ((j + 3) % 3) * 8, rng(j + 9), j % 2 ? aqua : kelp);
+        const age = t - feeding,
+          gather = age < 4 ? sin(age * 0.785) : 0;
+        if (age < 4) for (let j = 0; j < 11; j++) box((j - 5) * 6, -100 + age * 18 + (j % 3) * 5, 2, 2, gold);
+        for (let j = 0; j < 8; j++) {
+          const a = t * 0.56 + j * 3.8;
+          fish(sin(a) * (99 - gather * 71), -50 + cos(j * 2 + t) * 29 * (1 - gather), j, 1.1, cos(a) < 0);
+        }
+      }
+    },
+    s,
+  );
+  if (guest)
+    pill(
+      lamp ? "Lamp off" : "Lamp on",
+      x,
+      H - 70,
+      () => {
+        lamp = !lamp;
+      },
+      106,
+      true,
+    );
+  else if (musicRoom)
+    pill(
+      "Play song",
+      x,
+      H - 70,
+      () => {
+        if (t - melody < 2.4) return;
+        melody = t;
+        [523, 659, 784, 988, 784, 659, 587, 698, 880, 784, 659, 523].forEach((hz, i) => {
+          tone(hz, 0.36, i * 0.2);
+        });
+      },
+      106,
+      true,
+    );
+  else
+    pill(
+      "Feed fish",
+      x,
+      H - 70,
+      () => {
+        feeding = t;
+      },
+      106,
+      true,
+    );
+  pill("More rooms", x - 59, H - 25, () => change("Rooms"), 108);
+  pill("Dive out", x + 59, H - 25, diveOut, 102, true);
 }

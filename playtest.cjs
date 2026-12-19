@@ -33,12 +33,12 @@ async function run(browser, phone) {
     // REEF-01, REEF-02. Navigate to the marker via actual keyboard or touch input.
     const swim = async (expected) => {
       const deadline = Date.now() + 14500;
-      const before = await read("data.taken.length");
+      const before = await read("data.earned");
       const automatic = before > 0 && expected === "Open clam";
       let fingerDown = false;
       while (Date.now() < deadline) {
         const [x, y, px, py, w, h, act, count] = await read(
-          "(()=>{const g=objective();return [g.x-data.x,g.y-data.y,data.x-camX,data.y-camY,W,H,g.act,data.taken.length]})()",
+          "(()=>{const g=objective();return [g.x-data.x,g.y-data.y,data.x-camX,data.y-camY,W,H,g.act,data.earned]})()",
         );
         // Contact removes the button immediately. Check the award, not the vanished control.
         if (automatic && count !== before) {
@@ -112,7 +112,7 @@ async function run(browser, phone) {
       }
     }
     await doAction("Build palace");
-    assert(await read("data.built"));
+    assert(await read("data.built && balance()===0 && message.includes('You won!')"));
     await page.waitForTimeout(700);
     await click("Swim inside");
     await btn("Bedroom").waitFor({ timeout: 6000 });
@@ -276,10 +276,102 @@ async function freeSwim(browser) {
     await page.close();
   }
 }
+// REEF-08 through REEF-11. Exercise the same controls with an old save and a controlled wall clock.
+async function expansion(browser) {
+  const p = await browser.newPage({ viewport: { width: 360, height: 760 }, hasTouch: true });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  const read = (expression) => p.evaluate(expression);
+  const tap = (name) => p.getByRole("button", { name, exact: true }).tap({ timeout: 5500 });
+  const epoch = 1800000000000;
+  const clock = (ms) => p.clock.setFixedTime(new Date(epoch + ms));
+  const resume = async (state) => {
+    await p.evaluate((d) => localStorage.setItem("luna-and-bubbles.v1", JSON.stringify(d)), state);
+    await p.reload();
+    await tap("Continue");
+  };
+  const old = { friend: true, shark: true, taken: [0], x: 748, y: 137, art: [2, 3] };
+  try {
+    await clock(0);
+    await p.goto(url);
+    await resume(old);
+    await tap("Open clam");
+    assert(await read("balance()===2 && waitSeconds(1)===45"));
+    await clock(44999);
+    await p.reload();
+    await tap("Continue");
+    await p.keyboard.press("Space");
+    assert(await read("balance()===2 && waitSeconds(1)===1"));
+    for (let n = 1; n <= 3; n++) {
+      await clock(45000 * n);
+      await tap("Open clam");
+      await p.keyboard.press("Space");
+      assert(await read(`balance()===${2 + n} && data.taken.length===2`));
+    }
+    assert(await read("objective().act==='Build palace'"));
+    // Make the fifth gem before closing the page. Spend it when returning to the gate.
+    await resume({ ...(await read("data")), x: 1450, y: 445 });
+    await tap("Build palace");
+    assert(await read("data.built && balance()===0 && message.startsWith('You won')"));
+    await tap("Home");
+    await tap("More rooms");
+    await tap("Build Aquarium");
+    assert(await read("mode==='Rooms' && !data.rooms.length && balance()===0"));
+    // The first ten gems on an earlier completed dive paid for the castle and leave five.
+    await resume({ ...old, taken: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], built: true, x: 4915, y: 1010 });
+    assert(await read("balance()===5 && data.built && data.art[1]===3"));
+    await p.keyboard.down("ArrowRight");
+    await p.waitForFunction("data.taken.includes(29)", null, { timeout: 3500 });
+    await p.keyboard.up("ArrowRight");
+    assert(await read("data.x>4900 && data.y>1000 && balance()===6"));
+    await tap("Home");
+    await tap("More rooms");
+    await tap("Build Music room");
+    assert(await read("balance()===3 && data.rooms.length===1"));
+    await tap("Play song");
+    await tap("More rooms");
+    await tap("Visit Music room");
+    assert(await read("balance()===3"));
+    await tap("More rooms");
+    await tap("Build Guest room");
+    await tap("Lamp off");
+    await tap("Dive out");
+    await p.reload();
+    await tap("Continue");
+    assert(await read("balance()===0 && data.rooms.length===2 && data.built"));
+    const all = await read("shells.map((_,i)=>i)");
+    assert.equal(all.length, 30);
+    await resume({
+      ...old,
+      taken: all,
+      readyAt: all.map(() => epoch + 180000),
+      built: true,
+      x: 1450,
+      y: 445,
+    });
+    assert(await read("objective().act==='Swim inside'"));
+    await tap("Swim inside");
+    await tap("More rooms");
+    await tap("Build Aquarium");
+    await tap("Feed fish");
+    await tap("More rooms");
+    await tap("Pool");
+    await tap("Living room");
+    await tap("Watch TV");
+    assert(await read("autoTarget===null"));
+    await clock(180000);
+    await p.waitForFunction("autoTarget!==null", null, { timeout: 3000 });
+    assert.deepEqual(errors, []);
+    console.log("Refills, far reef, old saves, palace win, room purchases and tide recovery OK");
+  } finally {
+    await p.close();
+  }
+}
 async function test() {
   const b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome", headless: true });
   try {
     await freeSwim(b);
+    await expansion(b);
     const result = await Promise.allSettled([run(b, true), run(b, false), storageChecks(b)]);
     for (const r of result) if (r.status === "rejected") throw r.reason;
   } finally {

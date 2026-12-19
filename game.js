@@ -1,5 +1,5 @@
 "use strict";
-// REEF-01 through REEF-07. The game runs without a server or a build step.
+// REEF-01 through REEF-11. The game runs without a server or a build step.
 const main = document.querySelector("main"),
   controls = document.querySelector("#controls"),
   statusEl = document.querySelector("#status");
@@ -30,6 +30,9 @@ function fresh() {
     friend: false,
     shark: false,
     taken: [],
+    earned: 0,
+    readyAt: [],
+    rooms: [],
     built: false,
     colors: { ...original },
     art: [],
@@ -280,7 +283,10 @@ function title() {
   });
   if (damaged) text("Save unreadable", x, by - 30, gold);
   if (resume || damaged) pill("New game", x, by + 43, () => change("reset"));
-  else text("Press Enter or tap", x, by + 32, "#ddffff");
+  else {
+    panel(x - 108, by + 26, 216, 20, "#071a48cc");
+    text("Win by building the palace - 5 gems", x, by + 32, white);
+  }
   utilities(false);
 }
 function resize() {
@@ -326,9 +332,52 @@ const shells = [
   [2320, 208, 0],
   [940, 435, 1],
   [2460, 416, 0],
+  // Keep the original shell indices stable across saved games. REEF-08
+  [490, 704, 1],
+  [740, 925, 0],
+  [1150, 670, 1],
+  [1390, 963, 0],
+  [1770, 810, 1],
+  [2220, 655, 0],
+  [2440, 990, 1],
+  [2710, 260, 1],
+  [2860, 689, 0],
+  [3090, 420, 1],
+  [3310, 153, 0],
+  [3370, 894, 1],
+  [3690, 619, 0],
+  [3930, 345, 1],
+  [4110, 955, 0],
+  [4310, 182, 0],
+  [4470, 688, 1],
+  [4710, 417, 0],
+  [4870, 170, 1],
+  [4990, 1010, 0],
 ];
-const worldW = 2540,
-  worldH = 560;
+const worldW = 5080,
+  worldH = 1120;
+const regrowMs = 45000,
+  palaceCost = 5,
+  roomCost = 3;
+// REEF-09, REEF-10. Discoveries are permanent. Only the refill clock changes a clam's availability.
+function waitSeconds(i) {
+  return Math.max(0, Math.ceil(((data.readyAt[i] || 0) - Date.now()) / 1000));
+}
+function balance() {
+  return data.earned - (data.built ? palaceCost : 0) - data.rooms.length * roomCost;
+}
+function returnHome() {
+  data.x = gate.x;
+  data.y = gate.y;
+  vx = vy = 0;
+  camX = clamp(gate.x - W / 2, 0, Math.max(0, worldW - W));
+  camY = clamp(gate.y - H / 2, 0, Math.max(0, worldH - H));
+  for (const p of companions) Object.assign(p, gate);
+  change("Tunnel");
+  arrival = t;
+  chime([659, 784, 988]);
+  storeGame();
+}
 let camX = 0,
   camY = 0,
   vx = 0,
@@ -340,6 +389,7 @@ let camX = 0,
   autoTarget = null,
   showTip = true,
   arrival = -10,
+  winTime = -10,
   prize = null;
 const particles = [],
   companions = [],
@@ -356,11 +406,26 @@ function restore() {
     data.friend = d.friend === true;
     data.shark = data.friend && d.shark === true;
     data.taken = data.friend ? [...new Set(d.taken.filter((i) => Number.isInteger(i) && !!shells[i]))] : [];
-    data.built = d.built === true && data.taken.length >= 5;
+    // In early saves every discovery paid exactly once. Keep the original palace and any surplus.
+    data.earned =
+      Number.isSafeInteger(d.earned) && data.taken.length
+        ? Math.max(d.earned, data.taken.length)
+        : data.taken.length;
+    data.built = d.built === true && data.earned >= palaceCost;
+    if (data.built && Array.isArray(d.rooms)) {
+      data.rooms = [...new Set(d.rooms.filter((id) => extensions.includes(id)))].slice(
+        0,
+        Math.floor((data.earned - palaceCost) / roomCost),
+      );
+    }
+    const now = Date.now();
+    for (const i of data.taken) {
+      const deadline = d.readyAt?.[i];
+      data.readyAt[i] = Number.isFinite(deadline) ? clamp(deadline, 0, now + regrowMs) : 0;
+    }
     for (const prop of Object.keys(original))
       if (/^#[a-f0-9]{6}$/i.test(String(d.colors?.[prop]))) data.colors[prop] = String(d.colors[prop]);
-    if (data.built && Number.isInteger(d.clue) && shells[d.clue] && !data.taken.includes(d.clue))
-      data.clue = d.clue;
+    if (data.built && Number.isInteger(d.clue) && shells[d.clue] && !waitSeconds(d.clue)) data.clue = d.clue;
     data.art = d.art.slice(0, 64 * 40).map((n) => (Number.isInteger(n) && n >= 0 && n < 16 ? n : 0));
   } catch {
     data = fresh();
@@ -445,8 +510,14 @@ function menu() {
       120,
     );
   } else {
-    text("Swim with arrows, WASD or a touch", x, y - 45);
-    text("Space to act / T for tornado", x, y - 30);
+    text(
+      data.built ? "You won! Add rooms for 3 gems each" : "Win by building the palace for 5 gems",
+      x,
+      y - 53,
+      gold,
+    );
+    text("Gems grow back in 45 seconds", x, y - 39);
+    text("Arrows or WASD / Space to act / T to spin", x, y - 25);
     text(
       stale
         ? "Save changed. Reload to sync."
@@ -489,26 +560,21 @@ function objective() {
   if (!data.taken.length) return shellGoal(0);
 
   // REEF-03, REEF-07. A nearby find takes priority over the suggested destination.
-  const tasks = shells.map((_, i) => shellGoal(i)).filter((s) => !data.taken.includes(s.index));
+  const tasks = shells.map((_, i) => shellGoal(i)).filter((s) => !waitSeconds(s.index));
   tasks.sort((a, b) => near(data, a) - near(data, b));
   if (tasks.length && closeEnough(tasks[0])) return tasks[0];
   const shark = { ...sharkHome, type: "shark", label: "Meet Sharky", act: "Say hello" };
-  if (!data.shark && (closeEnough(shark) || data.taken.length === 1)) return shark;
+  if (!data.shark && (closeEnough(shark) || data.earned === 1)) return shark;
   // Leave the TV marker visible on exiting the pool, but allow a return through the door.
   if (autoTarget !== null && near(data, gate) > 32) return shellGoal(autoTarget);
-  if (data.taken.length >= 5 && (!data.built || !tasks.length || near(data, gate) < 72))
+  if (data.earned >= palaceCost && (!data.built || !tasks.length || near(data, gate) < 72))
     return {
       ...gate,
       type: "palace",
-      label:
-        !tasks.length && data.built
-          ? "All gems found!"
-          : data.built
-            ? "Moonlight Palace"
-            : "Build Moonlight Palace",
+      label: data.built ? "Moonlight Palace" : "Build Moonlight Palace",
       act: data.built ? "Swim inside" : "Build palace",
     };
-  return tasks[0];
+  return tasks.find((s) => !data.taken.includes(s.index)) || tasks[0];
 }
 function shellGoal(i) {
   return {
@@ -521,7 +587,7 @@ function shellGoal(i) {
   };
 }
 function gemCount() {
-  return `${data.taken.length} / ${data.built || data.taken.length > 5 ? shells.length : 5}`;
+  return data.built || balance() > palaceCost ? `${balance()} gems` : `${balance()} / ${palaceCost}`;
 }
 function closeEnough(goal) {
   return near(data, goal) < (goal.index == null ? 72 : 58);
@@ -537,19 +603,24 @@ function act() {
     burst(nest.x, nest.y, "bubbles");
     chime([523, 659, 784]);
   } else if (g.type === "clam") {
-    if (data.taken.includes(g.index)) return;
+    if (waitSeconds(g.index)) return;
     prize = { x: g.x, y: g.y, kind: shells[g.index][2], at: t };
-    data.taken.push(g.index);
+    const firstVisit = !data.taken.includes(g.index);
+    if (firstVisit) data.taken.push(g.index);
+    data.earned++;
+    data.readyAt[g.index] = Date.now() + regrowMs;
     if (autoTarget === g.index) autoTarget = null;
     const name = shells[g.index][2] ? "Emerald" : "Ruby";
     burst(g.x, g.y);
     chime([659, 784, 988, 1319]);
     say(
-      data.taken.length === 5
+      data.earned === palaceCost
         ? "Five gems! Time to build a palace!"
-        : data.taken.length === shells.length
-          ? "All ten gems! Reef explorer!"
-          : `${name} found!  ${gemCount()}`,
+        : data.earned === 1
+          ? "Ruby! Gems grow back in 45 seconds"
+          : firstVisit && data.taken.length === shells.length
+            ? "All 30 clams! Reef explorer!"
+            : `${name} found!  ${gemCount()}`,
     );
   } else if (g.type === "shark") {
     data.shark = true;
@@ -558,13 +629,13 @@ function act() {
   } else if (!data.built) {
     data.built = true;
     arrival = t;
+    winTime = t;
     burst(gate.x, gate.y - 50);
     chime([392, 494, 587, 784, 988, 1175, 1568]);
-    say("You built Moonlight Palace!");
+    say("You won! Moonlight Palace is yours!", 6);
   } else {
-    change("Tunnel");
-    arrival = t;
-    chime([659, 784, 988]);
+    returnHome();
+    return;
   }
   storeGame();
 }
@@ -588,7 +659,9 @@ function step(dt) {
   const floorEdge = data.y < 155 ? 22 : Math.min(270, 170 + 31 * Math.sqrt((data.y - 154) / 9));
   data.x = clamp(data.x + dt * vx, Math.min(data.x, floorEdge), worldW - 22);
   camX += (clamp(data.x - W * 0.46 + vx * 0.23, 0, Math.max(0, worldW - W)) - camX) * dt * 6;
-  camY += (clamp(data.y - H * 0.5 + vy * 0.2, 0, Math.max(0, worldH - H)) - camY) * dt * 6;
+  // Leave space above the tower for the friendship statue on short screens.
+  const towerView = data.built ? clamp((200 - near(data, gate)) / 120, 0, 1) * clamp(180 - H / 2, 0, 36) : 0;
+  camY += (clamp(data.y - H * 0.5 + vy * 0.2 - towerView, 0, Math.max(0, worldH - H)) - camY) * dt * 6;
   const g = objective();
   if (g.index !== undefined && near(data, g) < 112 && lastHint !== g.index) {
     lastHint = g.index;
@@ -596,7 +669,13 @@ function step(dt) {
     chime([780, 1050]);
   }
   // Keep the first ruby's tutorial. Later gems also pop out on contact.
-  if (g.type === "clam" && data.taken.length && near(data, g) <= 28) act();
+  if (
+    g.type === "clam" &&
+    data.taken.length &&
+    near(data, g) <= 28 &&
+    (!data.taken.includes(g.index) || dx || dy)
+  )
+    act();
   companions.forEach((p, i) => {
     const tx = data.x + (left ? 1 : -1) * (i ? 84 : 43),
       ty = data.y + (i ? 16 : -14);
@@ -614,10 +693,11 @@ function step(dt) {
 function currentFish() {
   const age = t - spin,
     p = companions[1];
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 145; i++) {
     const x = (i * 151 + worldW + (((i % 2 ? 1 : -1) * t * (8 + (i % 17))) % worldW)) % worldW;
     if (x < camX - 100 || x > camX + W + 100) continue;
-    const y = 62 + ((i * 83) % 400) + sin(i + t * 1.7) * 8;
+    const y = 62 + ((i * 83) % (worldH - 140)) + sin(i + t * 1.7) * 8;
+    if (y < camY - 80 || y > camY + H + 80) continue;
     const a = age < 3 ? Math.max(0, 1 - Math.hypot(x - p.x, y - p.y) / 160) * sin((age * Math.PI) / 3) : 0;
     fish(
       x + cos(age * 5 + i) * a * 85,
@@ -638,12 +718,13 @@ function currentFish() {
 }
 function terrain() {
   // A sandy shelf under the opening shallows, then a deeper reef.
-  box(-50, 516, worldW + 200, H, gradient(516, 230, ["#1188a3", "#095382", "#10255f"]));
-  box(-50, 516, worldW + 200, 11, "#ffdb88");
-  for (let i = 0; i < 19; i++) {
+  const sand = worldH - 44;
+  box(-50, sand, worldW + 200, H, gradient(sand, 230, ["#1188a3", "#095382", "#10255f"]));
+  box(-50, sand, worldW + 200, 11, "#ffdb88");
+  for (let i = 0; i <= Math.ceil(worldW / 145); i++) {
     const x = i * 145;
     if (x < camX - 100 || x > camX + W + 100) continue;
-    stamp(reefs[i % 4], x, 465 + (i % 3) * 17);
+    stamp(reefs[i % 4], x, sand - 51 + (i % 3) * 17);
   }
   if (camX < 390) c.drawImage(shelf, 0, 153);
   if (camX < 490) {
@@ -652,7 +733,7 @@ function terrain() {
   }
   shells.forEach(([x, y], i) => {
     if (abs(x - camX - W / 2) > W / 2 + 110) return;
-    c.drawImage(pillars[i % 3], x - 76, y + 8);
+    for (let row = y + 8; row < sand; row += 450) c.drawImage(pillars[i % 3], x - 76, row);
     oval(x, y + 11, 38, 9, "#0c306d");
     oval(x, y + 9, 36, 7, "#198e98");
     oval(x, y + 6, 33, 5, "#ffde93");
@@ -674,13 +755,19 @@ function terrain() {
       0,
       t + i,
     );
+  oceanLife();
   shells.forEach(([x, y, k], i) => {
-    if (abs(x - camX - W / 2) < W / 2 + 25) clam(x, y, data.taken.includes(i), k);
+    if (abs(x - camX - W / 2) > W / 2 + 25 || y < camY - 30 || y > camY + H + 30) return;
+    const seconds = waitSeconds(i);
+    clam(x, y, seconds > 0, k);
+    if (seconds && Math.hypot(data.x - x, data.y - y) < 140) {
+      panel(x - 15, y + 14, 30, 15, night);
+      text(`${seconds}s`, x, y + 18, teal);
+    }
   });
-  if (H > 520) {
-    for (let i = 0; i < 5; i++) stamp(reefs[i % 4], camX + 92 * i, 568 + (i % 2) * 29, 1.3);
-  }
   if (abs(gate.x - camX - W / 2) < W / 2 + 160) {
+    for (let row = gate.y + 18; row < sand; row += 450) c.drawImage(pillars[2], gate.x - 76, row);
+    stamp(reefs[2], gate.x, gate.y + 48);
     if (data.built)
       castle(gate.x, gate.y + 25, clamp((t - arrival) * 1.5, 0.1, Math.min(1, (H - 124) / 200)));
     else {
@@ -753,14 +840,27 @@ function sea(dt) {
   }
   const g = objective(),
     close = closeEnough(g);
+  if (data.built && t - winTime < 6) {
+    for (let i = 0; i < 64; i++) {
+      const age = t - winTime;
+      box(
+        (i * 79 + sin(age * 3 + i) * 18 + W) % W,
+        (age * (54 + (i % 30)) + i * 37) % H,
+        2 + (i % 2),
+        3,
+        [gold, pink, teal, white][i % 4],
+      );
+    }
+  }
   panel(7, 8, 69, 25, "#0b1d50eb");
   gem(21, 20, 0, 0.85);
-  text(gemCount(), 52, 17);
+  text(balance() > 99 ? String(balance()) : gemCount(), 52, 17);
   const label = W < 310 && g.label === "Build Moonlight Palace" ? "Build the palace" : g.label,
     ww = label.length * 6 + 16;
   panel(W / 2 - ww / 2, 10, ww, 21, "#082054db");
   text(label, W / 2, 17, white);
   utilities(true);
+  if (data.built) pill("Home", 40, H - 28, returnHome, 62);
   if (!close) {
     const x = g.x - camX,
       y = g.y - camY;
