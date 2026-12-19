@@ -1,6 +1,13 @@
 "use strict";
 // REEF-04. Rooms and the pool share a navigation strip with one clear way back to the reef.
-const extensions = ["Guest room", "Music room", "Aquarium"];
+const extensions = [
+  "Guest room",
+  "Music room",
+  "Aquarium",
+  "Moon Room",
+  "Starfish Cinema",
+  "Seashell Bakery",
+];
 const places = ["Tunnel", "Lounge", "Bedroom", "Pool", "TV", "Desk", "Gear", "Rooms", ...extensions];
 const teal = "#38ffeb";
 const palaceArt = layer(238, 216, () =>
@@ -438,48 +445,35 @@ function openRoom(id) {
 }
 function roomList(x, y) {
   water(0, 260);
-  panel(x - 138, y - 132, 276, 264, night, 9);
-  panel(x - 135, y - 129, 270, 258, "#173668", 8);
-  text("More rooms", x, y - 112, gold, 2);
-  gem(x - 45, y - 78, 1, 0.85);
-  text(`${balance()} gems left`, x + 10, y - 81, teal);
+  panel(x - 141, y - 135, 282, 270, night, 9);
+  panel(x - 138, y - 132, 276, 264, "#173668", 8);
+  text("More rooms", x, y - 122, gold, 2);
+  text(`${balance()} gems left`, x, y - 99, teal);
   extensions.forEach((id, i) => {
-    const cy = y - 42 + i * 44,
-      owned = data.rooms.includes(id);
-    panel(x - 127, cy - 19, 254, 38, "#09234f");
-    if (i === 0) starfish(x - 109, cy, 1, "#ff926a");
-    if (i === 1) note(x - 111, cy, pink);
-    if (i === 2) fish(x - 108, cy, 0, 0.9);
-    text(id, x - 50, cy - 9);
-    text(owned ? "Built" : `${roomCost} gems`, x - 50, cy + 4, owned ? teal : gold);
+    const owned = data.rooms.includes(id);
     const verb = owned ? "Visit" : "Build";
-    const label = `${verb} ${id}`;
-    // Room names distinguish all three actions for screen readers and keyboard navigation.
+    const enough = balance() >= roomCost;
+    const accent = owned ? teal : enough ? gold : "#b4d1ef";
     button(
-      label,
-      x + 73,
-      cy,
-      89,
-      30,
+      `${verb} ${id}`,
+      x + (i % 2 ? 67 : -67),
+      y - 57 + Math.floor(i / 2) * 57,
+      128,
+      51,
       () => openRoom(id),
       (a, b, hot) => {
-        const enough = balance() >= roomCost;
-        panel(a - 45, b - 14, 90, 30, night);
-        panel(a - 43, b - 12, 86, 25, owned ? teal : enough ? gold : "#5771a0");
-        if (hot) box(a - 34, b - 11, 68, 2, white);
-        text(
-          !owned && !enough ? `Need ${roomCost - balance()} more` : verb,
-          a,
-          b - 3,
-          owned || enough ? ink : white,
-          1,
-          null,
-        );
+        panel(a - 64, b - 25, 128, 51, hot ? white : night);
+        panel(a - 62, b - 23, 124, 47, hot ? "#255595" : "#09234f");
+        text(id, a, b - 18);
+        text(owned ? "Built" : `${roomCost} gems`, a, b - 5, accent);
+        panel(a - 46, b + 6, 92, 15, hot ? white : accent);
+        text(owned || enough ? verb : `Need ${roomCost - balance()} more`, a, b + 10, ink, 1, null);
       },
+      owned ? "Visit for free" : `${roomCost} gems once`,
     );
   });
-  pill("Pool", x - 56, y + 99, () => change("Pool"), 99);
-  pill("Dive out", x + 56, y + 99, diveOut, 99, true);
+  pill("Pool", x - 56, y + 107, () => change("Pool"), 99);
+  pill("Dive out", x + 56, y + 107, diveOut, 99, true);
 }
 function note(x, y, k) {
   oval(x - 2, y + 3, 4, 3, k);
@@ -490,6 +484,10 @@ let melody = -10,
   feeding = -10,
   lamp = true;
 function visitRoom(x, y) {
+  if (mode === "Moon Room" || mode === "Starfish Cinema" || mode === "Seashell Bakery") {
+    playRoom(x);
+    return;
+  }
   const guest = mode === "Guest room",
     musicRoom = mode === "Music room";
   box(0, 0, W, H, gradient(0, H, guest ? ["#21183f", "#90436c"] : ["#15215f", "#326399"]));
@@ -594,4 +592,315 @@ function visitRoom(x, y) {
     );
   pill("More rooms", x - 59, H - 25, () => change("Rooms"), 108);
   pill("Dive out", x + 59, H - 25, diveOut, 102, true);
+}
+
+// The rooms are permanent. These toys last until a reload or a new dive from scratch.
+function freshToys() {
+  return {
+    phase: 0,
+    cushion: 0,
+    cast: ["Bubbles", "Sharky", "Bubbles"],
+    started: null,
+    icing: 0,
+    topping: 0,
+    wrapper: 0,
+  };
+}
+const toys = freshToys();
+
+function playRoom(x) {
+  const moon = mode === "Moon Room",
+    bakery = mode === "Seashell Bakery";
+  const colors = moon
+    ? ["#0c1245", "#194997", "#281742"]
+    : bakery
+      ? ["#612051", "#c35775", "#672e60"]
+      : ["#190e3d", "#5e285a", "#150e31"];
+  box(0, 0, W, H, gradient(0, H, colors));
+  // A little extra scenery around the stage on tall and wide screens.
+  for (let i = 0; i < Math.min(80, Math.ceil((W * H) / 2500)); i++) {
+    const a = (i * 127 + 7) % W,
+      b = 58 + ((i * 73) % (H - 162));
+    if (bakery) oval(a, b, 3, 3, "#ffdbbd29");
+    else sparkle(a, b, 2 + round(sin(i + t)), moon ? "#a4ecff88" : "#f6bb9055");
+  }
+  const scale = Math.min((W - 12) / 276, (H - 138) / 148, 2);
+  const center = (H - 46) / 2;
+  at(x, center, moon ? moonRoom : bakery ? bakeryRoom : movieRoom, scale);
+  text(mode, x, 12, gold, 2);
+  text(
+    moon ? "Moon and seats reset on reload" : bakery ? "Cupcakes reset on reload" : "Movies reset on reload",
+    x,
+    34,
+  );
+  const row = H - 70;
+  if (moon) {
+    roomButton(
+      "Moon shape",
+      x - 65,
+      row,
+      () => {
+        toys.phase = (toys.phase + 1) % 3;
+        chime([523, 784]);
+      },
+      118,
+      true,
+    );
+    roomButton(
+      "Swap seats",
+      x + 65,
+      row,
+      () => {
+        toys.cushion = 1 - toys.cushion;
+      },
+      118,
+    );
+  } else if (bakery) {
+    ["Frosting", "Topping", "Wrapper"].forEach((name, i) => {
+      const prop = ["icing", "topping", "wrapper"][i];
+      roomButton(
+        name,
+        x + (i - 1) * 92,
+        row,
+        () => {
+          toys[prop] = (toys[prop] + 1) % 4;
+          tone(660 + toys[prop] * 80);
+        },
+        86,
+        i === 0,
+      );
+    });
+  } else if (toys.started === null) {
+    toys.cast.forEach((name, i) => {
+      button(
+        `${i + 1} ${name}`,
+        x + (i - 1) * 68 * scale,
+        center - 2 * scale,
+        62 * scale,
+        61 * scale,
+        () => {
+          toys.cast[i] = name === "Bubbles" ? "Sharky" : "Bubbles";
+        },
+        () => {},
+        "Change the star of this scene",
+      );
+    });
+    roomButton("Play movie", x, row, playMovie, 130, true);
+  } else {
+    roomButton("Replay", x - 57, row, playMovie, 100, true);
+    roomButton(
+      "Edit",
+      x + 57,
+      row,
+      () => {
+        toys.started = null;
+      },
+      100,
+    );
+  }
+  roomButton("More rooms", x - 59, H - 22, () => change("Rooms"), 108);
+  roomButton("Dive out", x + 59, H - 22, diveOut, 102, true);
+}
+
+function roomButton(name, x, y, act, w, primary = false) {
+  button(name, x, y, w, 36, act, (a, b, hot) => {
+    const left = a - w / 2;
+    panel(left, b - 18, w, 36, night, 7);
+    panel(left + 2, b - 16, w - 4, 32, primary ? "#c45b33" : "#164080", 6);
+    panel(left + 2, b - 16, w - 4, 28, primary ? gold : "#126b9d", 6);
+    box(left + 9, b - 15, w - 18, 2, primary ? "#fff5bf" : "#62deed");
+    if (hot) panel(left + 2, b - 16, w - 4, 28, "#ffffff42");
+    text(name, a, b - 5, primary ? ink : white, 1, primary ? null : night);
+  });
+}
+// REEF-50. A glass dome, the rippling surface and a pair of cushions.
+function moonRoom() {
+  c.beginPath();
+  c.rect(-138, -74, 276, 148);
+  c.clip();
+  oval(0, 28, 134, 99, night);
+  oval(0, 28, 131, 96, "#56bced");
+  oval(0, 28, 128, 93, "#152a72");
+  for (let i = 0; i < 36; i++) {
+    const a = ((i * 47) % 180) - 90,
+      b = ((i * 31) % 53) - 57;
+    if ((a * a) / 16000 + (b - 28) ** 2 / 8400 < 0.95)
+      sparkle(a, b, 1 + round(sin(t * 1.8 + i) + 1), i % 3 ? white : teal);
+  }
+  const moonX = 13;
+  for (const size of [35, 31, 27]) oval(moonX, -33, size, size, "#b2edff16");
+  oval(moonX, -33, 23, 23, "#ffe6a2");
+  oval(moonX, -35, 21, 20, "#fffdd7");
+  for (const [a, b, r] of [
+    [8, -42, 5],
+    [22, -25, 3],
+    [3, -22, 4],
+  ])
+    oval(a, b, r, r, "#ffeab5");
+  if (toys.phase) oval(moonX + (toys.phase === 1 ? 14 : -20), -37, 22, 22, "#152a72");
+  for (let i = -119; i < 120; i += 3) {
+    const wave = round(sin(t * 1.7 + i / 14) * 2 + cos(t * 2 + i / 7));
+    box(i, -4 + wave, 3, 43, "#1267a6");
+    box(i, -4 + wave, 3, 2, abs(i - moonX) < 24 ? white : teal);
+  }
+  for (let i = 0; i < 15; i++)
+    box(moonX - 20 + sin(t + i * 3) * 11, i * 2, 18 + (i % 4) * 6, 1, i % 3 ? "#88e6fd" : white);
+  for (const side of [-1, 1]) {
+    line(side * 72, -44, side * 98, 39, "#88d6ff66", 3);
+    line(side * 77, -40, side * 103, 39, "#88d6ff55");
+    fish(side * 76 + sin(t + side) * 14, 12 + sin(t * 2 + side) * 5, side + 2, 0.75, side > 0);
+  }
+  panel(-137, 32, 274, 41, night);
+  box(-133, 36, 267, 4, "#9d84f8");
+  oval(0, 56, 121, 13, "#562c81");
+  for (const side of [-1, 1]) {
+    const a = side * 58;
+    oval(a, 53, 41, 11, "#321852");
+    oval(a, 49, 39, 11, side === 1 ? "#05aeb0" : "#c64899");
+    oval(a, 46, 36, 8, side === 1 ? teal : "#ff91cd");
+    line(a - 30, 51, a + 30, 51, gold);
+    if (side === (toys.cushion ? 1 : -1)) {
+      // Luna seen from behind, looking through the dome.
+      const { hair, suit, skin } = data.colors;
+      oval(a, 45, 17, 5, ink);
+      panel(a - 12, 25, 24, 20, suit);
+      for (const dir of [-1, 1]) oval(a + dir * 13, 41, 4, 4, skin);
+      oval(a, 17, 18, 17, hair);
+      oval(a, 25, 7, 7, suit);
+      oval(a - 3, 32, 8, 10, hair);
+      oval(a - 8, 39, 8, 5, hair);
+      oval(a + 1, 26, 5, 3, "#46d494");
+      oval(a + 6, 26, 2, 2, "#adff98");
+    } else actor("turtle", a, 33 + sin(t) * 2, 0.58, side > 0);
+  }
+}
+// REEF-51. Each of three shots plays the chosen friend's signature stunt.
+function playMovie() {
+  toys.started = t;
+  chime([392, 523, 659]);
+}
+function movieRoom() {
+  panel(-135, -72, 270, 126, night, 8);
+  panel(-130, -67, 260, 116, "#f5a655");
+  box(-126, -63, 252, 108, gradient(-63, 108, ["#26cfe2", "#0962ab", "#101b5e"]));
+  for (let i = 0; i < 7; i++) {
+    box(-117 + i * 38, -62, 11, 106, "#bafcff15");
+    sparkle(-108 + i * 36, -46 + sin(t + i) * 7, 2, white);
+    leaves(-101 + i * 34, 44, 14 + (i % 3) * 5, rng(i + 4), i % 2 ? aqua : kelp);
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++)
+      panel(side * (114 + i * 8) - 5, -68, 10, 116, ["#de295d", "#861343", "#ff4764"][i]);
+    box(side * 122 - 12, -8, 25, 5, gold);
+    starfish(side * 119, -6, 0.8, "#ffb554");
+  }
+  for (let i = -10; i <= 10; i++) oval(i * 12, -67, 2, 2, i % 2 ? white : gold);
+  if (toys.started === null) {
+    panel(-100, -56, 200, 16, night);
+    text("Tap a picture to swap stars", 0, -51, white);
+    toys.cast.forEach((name, i) => {
+      const a = (i - 1) * 68;
+      const label = `${i + 1} ${name}`;
+      panel(a - 31, -32, 62, 61, over === label || focusButton === label ? white : gold);
+      panel(a - 28, -29, 56, 55, "#29559f");
+      text(i + 1, a, -24, gold);
+      actor(name === "Bubbles" ? "turtle" : "shark", a, -2 + sin(t * 2 + i) * 2, 0.59);
+      text(name, a, 13);
+    });
+    return;
+  }
+  const age = t - toys.started,
+    shot = Math.floor(age / 2.4);
+  if (shot >= 3) {
+    panel(-56, -54, 112, 24, night);
+    text("The end", 0, -49, gold, 2);
+    actor("turtle", -44, 1 + sin(t * 2) * 4, 0.94);
+    actor("shark", 45, 1 + cos(t * 2) * 4, 0.98, true);
+    starfish(0, 24, 1.25, gold);
+    return;
+  }
+  const turtleStar = toys.cast[shot] === "Bubbles",
+    p = age / 2.4 - shot;
+  panel(-75, -57, 150, 16, night);
+  text(`Scene ${shot + 1} - ${toys.cast[shot]}`, 0, -53, gold);
+  const a = (p - 0.5) * 104;
+  if (turtleStar) {
+    actor("turtle", a, 12 - 32 * sin(p * Math.PI), 1, false, -p * Math.PI * 2);
+    for (let i = 0; i < 7; i++) bubble(a - 30 - i * 4, 17 - ((t * 27 + i * 7) % 50), 2 + (i % 3));
+  } else {
+    actor("shark", a, 0, 1, false, sin(p * Math.PI * 4) * 0.22);
+    for (let i = 0; i < 25; i++) bubble(a - 27 + sin(i + t * 8) * (6 + i), 30 - i * 2.6, 2 + (i % 3));
+    fish(72, 12 - 32 * sin(p * Math.PI), 1, 0.9, true);
+  }
+  box(-100, 39, 200, 3, ink);
+  box(-100, 39, (200 * age) / 7.2, 3, gold);
+}
+
+// REEF-52. A scallop shell cupcake with three independently changeable layers.
+function bakeryRoom() {
+  panel(-134, -70, 268, 140, "#532345", 9);
+  panel(-130, -66, 260, 131, "#ffab96", 7);
+  for (let i = -7; i <= 7; i++) {
+    const color = i % 2 ? "#ed4974" : "#fff1bc";
+    box(i * 17 - 8, -67, 17, 17, color);
+    oval(i * 17, -51, 8, 7, color);
+  }
+  for (const side of [-1, 1]) {
+    const x = side * 95;
+    for (const y of [-16, 16]) {
+      box(x - 26, y + 1, 52, 6, "#bd5460");
+      box(x - 26, y, 52, 3, "#fff2bf");
+      for (let i = -1; i <= 1; i++) {
+        const a = x + i * 16;
+        panel(a - 6, y - 19, 12, 19, "#ffefd7");
+        box(a - 5, y - 13, 10, 11, ["#74d9dd", "#ec5678", "#b288ff"][i + 1]);
+        box(a - 7, y - 21, 14, 4, "#763259");
+        box(a - 4, y - 15, 2, 9, white);
+      }
+    }
+  }
+  box(-130, 34, 260, 31, "#fff3cb");
+  for (let i = -6; i <= 6; i++) box(i * 20 - 8, 34, 10, 31, "#ffc4bc");
+  oval(0, 50, 89, 13, "#e17b83");
+  oval(0, 47, 90, 13, "#5abbd8");
+  oval(0, 45, 89, 11, white);
+  oval(0, 44, 74, 8, "#b2fbf1");
+  const paper = ["#19bfb6", "#f45083", "#9575f7", "#ff9c38"][toys.wrapper];
+  poly("#763356", -41, 10, 41, 10, 31, 47, -31, 47);
+  poly(paper, -38, 12, 38, 12, 28, 44, -28, 44);
+  for (let i = -3; i <= 3; i++) line(i * 10, 15, i * 8, 43, "#fff9d677", 3);
+  starfish(0, 33, 0.85, gold);
+  const frosting = ["#ff78a8", "#ae82fc", "#65ebc0", "#a45541"][toys.icing];
+  for (const edge of [true, false]) {
+    const radius = edge ? 14 : 11;
+    for (let j = -3; j <= 3; j++) {
+      const angle = j * 0.38;
+      for (let i = 0; i <= 10; i++) {
+        const a = (sin(angle) * 42 * i) / 10,
+          b = 14 - (cos(angle) * 41 * i) / 10;
+        oval(round(a), round(b), radius, radius, edge ? "#8d3848" : frosting);
+      }
+    }
+  }
+  for (let j = -3; j <= 3; j++) {
+    const angle = j * 0.38,
+      a = round(sin(angle) * 42),
+      b = round(14 - cos(angle) * 41);
+    line(a, b, round(a * 0.26), 13, "#fff1ba77", 3);
+    oval(a - 3, b - 5, 4, 2, "#fff9dfaa");
+    if (toys.topping === 0) {
+      oval(a, b + 1, 4, 4, "#f5ddff");
+      oval(a - 1, b, 2, 2, white);
+    }
+    if (toys.topping === 1) starfish(a, b + 1, 0.62, gold);
+    if (toys.topping === 2) {
+      oval(a, b, 5, 5, "#ec1e53");
+      line(a, b - 4, a + 3, b - 9, "#25704f", 2);
+      box(a - 2, b - 3, 2, 2, white);
+    }
+    if (toys.topping === 3)
+      for (let i = 0; i < 4; i++)
+        box(a - 5 + ((i * 7) % 10), b - 2 + i * 3, 4, 2, [gold, pink, teal, white][i]);
+  }
+  for (const side of [-1, 1]) sparkle(side * 66, -26 + sin(t * 3) * 3, 4, white);
 }

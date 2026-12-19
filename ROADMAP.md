@@ -2,12 +2,12 @@
 
 ## Where we are
 
-The goal is a lighthearted dive that grows into a home with friends. The [expanded game](RELEASE.md#baseline) is playable. The current phase records the creative choices and reconciles them with what players can do. Its exit check is that every known choice has an origin and disposition, every current rule has a matching exercise and the game and saves remain unchanged by the documentation work.
+The goal is a lighthearted dive that grows into a home with friends. The [expanded game](RELEASE.md#baseline) is playable. The six-room build extends the eastern swim and adds Luna's three choices. The local exit checks passed for the new boundary, old saves, purchases, activities and free visits. Confirm the hosted files and use the next family play session to check discovery and feel.
 
 ## Now
 
-* **Keep the record usable.** The maintainer checks [D1 through D8](DESIGN.md), the 11 inherited IDs, the price and win split, the [paired results](VERIFICATION.md) and the [maintenance exercise](tests/qa-browser/reef/QA_PLAN.md#records). Preserve the [pickup fix](https://github.com/xasmodeanx/luna-and-bubbles/pull/1) and [expansion](https://github.com/xasmodeanx/luna-and-bubbles/pull/2) as the baseline.
-* **Keep open evidence visible.** At the next supported play check, review real touch, spoken feedback, drawing, the end-to-end room purchase and the far swim. Record what the player actually sees. A successful browser run covers only its assertions.
+* **Keep the record usable.** The maintainer checks [D1 through D9](DESIGN.md), the 11 inherited IDs, the price and win split, the [paired results](VERIFICATION.md) and the [maintenance exercise](tests/qa-browser/reef/QA_PLAN.md#records). Preserve the [pickup fix](https://github.com/xasmodeanx/luna-and-bubbles/pull/1) and [expansion](https://github.com/xasmodeanx/luna-and-bubbles/pull/2) as the baseline.
+* **Keep open evidence visible.** At the next supported play check, review real touch, spoken feedback, drawing, the end-to-end room purchase and the far swim. Ask whether the extra distance feels right and whether returning players find the new rooms via More rooms. Record what the player actually sees. A successful browser run covers only its assertions.
 
 ## Next
 

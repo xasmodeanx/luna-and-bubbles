@@ -27,7 +27,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1caa09bf783b195264eddbd0fa91af9e5ba66a16987c91b94b16443c4226443d"
+          "content": "9fdec4021f58cd7e586eea63ed84f3fb2860242ea01cb0aff85e6912a451e9fe"
         }
       ],
       "name": "game.js",
@@ -38,7 +38,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b3635854b50caf22b43683cbf1978322a917ae379e186dddecbf3d16e97861a3"
+          "content": "2f97c1971cd1d29d4ed734135201c120695cec686cac04772cf379d2441d9db2"
         }
       ],
       "name": "index.html",
@@ -49,7 +49,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b9604937892ddd159422819cf4ce977a9653054c7efcc934ec4802c1e093d529"
+          "content": "8280ec4619cb66b03bcb6165844889d5157c5a27cb1dd02b4cfd48aa74b4a3b9"
         }
       ],
       "name": "palace.js",
@@ -103,11 +103,11 @@
       "bom-ref": "reef",
       "name": "luna-and-bubbles",
       "type": "application",
-      "version": "8c6e70a2ef1fd72eb82add79134d8e43c6e6c399"
+      "version": "reef-v4-65c253f4562f-f09ea949ee74"
     },
-    "timestamp": "2026-12-19T01:46:29.219135+00:00"
+    "timestamp": "2026-12-19T17:51:48.458129+00:00"
   },
-  "serialNumber": "urn:uuid:abf01a36-252f-4af8-82bc-e505d3ea5d53",
+  "serialNumber": "urn:uuid:66d4c4d0-c8ab-408d-bc32-0619784671f0",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",

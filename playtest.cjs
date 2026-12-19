@@ -322,8 +322,18 @@ async function expansion(browser) {
     assert(await read("balance()===5 && data.built && data.art[1]===3"));
     await p.keyboard.down("ArrowRight");
     await p.waitForFunction("data.taken.includes(29)", null, { timeout: 3500 });
+    // REEF-08. From the same starting point, swim past the old limit of 5058.
+    await p.waitForFunction("data.x === 5088 && Math.abs(camX + W - 5110) < 1", null, { timeout: 4500 });
     await p.keyboard.up("ArrowRight");
     assert(await read("data.x>4900 && data.y>1000 && balance()===6"));
+    await tap("Pause");
+    await p.reload();
+    await tap("Continue");
+    await p.waitForFunction("mode === 'sea' && data.x === 5088", null, { timeout: 2500 });
+    assert(await read("worldH === 1120 && balance() === 6 && data.art[1] === 3"));
+    await p.keyboard.down("ArrowLeft");
+    await p.waitForFunction("data.x < 5058", null, { timeout: 2500 });
+    await p.keyboard.up("ArrowLeft");
     await tap("Home");
     await tap("More rooms");
     await tap("Build Music room");
@@ -367,11 +377,101 @@ async function expansion(browser) {
     await p.close();
   }
 }
+// REEF-10, REEF-50, REEF-51, REEF-52. Return with all original extensions already built.
+async function palaceChecks(browser) {
+  const p = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  const read = (expr) => p.evaluate(expr);
+  const button = (name) => p.getByRole("button", { name, exact: true });
+  const tap = (name) => button(name).tap({ timeout: 5500 });
+  const enter = async (name) => {
+    await button(name).focus({ timeout: 5500 });
+    await p.keyboard.press("Enter");
+  };
+  const originalRooms = ["Guest room", "Music room", "Aquarium"];
+  const additions = ["Moon Room", "Starfish Cinema", "Seashell Bakery"];
+  try {
+    await p.goto(url);
+    await p.evaluate(
+      (rooms) =>
+        localStorage.setItem(
+          "luna-and-bubbles.v1",
+          JSON.stringify({
+            friend: true,
+            shark: true,
+            taken: [0],
+            earned: 23,
+            built: true,
+            x: 5058,
+            y: 780,
+            art: [2, 3],
+            rooms,
+          }),
+        ),
+      originalRooms,
+    );
+    await p.reload();
+    await tap("Continue");
+    assert(await read("balance()===9 && data.rooms.length===3"));
+    await tap("Home");
+    await tap("More rooms");
+    await enter("Build Moon Room");
+    assert(await read("balance()===6 && mode==='Moon Room'"));
+    await enter("Swap seats");
+    await tap("Moon shape");
+    assert(await read("toys.cushion===1 && toys.phase===1"));
+    await tap("More rooms");
+    await tap("Build Starfish Cinema");
+    assert(await read("balance()===3 && mode==='Starfish Cinema'"));
+    await tap("1 Bubbles");
+    await tap("2 Sharky");
+    await tap("3 Bubbles");
+    assert.deepEqual(await read("toys.cast"), ["Sharky", "Bubbles", "Sharky"]);
+    await tap("Play movie");
+    await p.waitForFunction("toys.started !== null && t-toys.started>=7.2", null, { timeout: 19000 });
+    await enter("Replay");
+    assert(await read("t-toys.started < 2.4"));
+    await tap("Edit");
+    assert(await read("toys.started===null && toys.cast[0]==='Sharky'"));
+    await tap("More rooms");
+    await tap("Build Seashell Bakery");
+    assert(await read("balance()===0 && mode==='Seashell Bakery'"));
+    for (const name of ["Frosting", "Topping", "Wrapper"]) await tap(name);
+    await tap("More rooms");
+    await tap("Visit Seashell Bakery");
+    assert(await read("toys.icing===1 && toys.topping===1 && toys.wrapper===1 && balance()===0"));
+    await tap("Dive out");
+    await p.reload();
+    await tap("Continue");
+    assert.deepEqual(await read("data.rooms"), originalRooms.concat(additions));
+    assert(await read("balance()===0 && data.art[1]===3 && toys.icing===0 && toys.cast[0]==='Bubbles'"));
+    await tap("Home");
+    for (const room of [...originalRooms, ...additions]) {
+      await tap("More rooms");
+      await tap(`Visit ${room}`);
+      assert.equal(await read("mode"), room);
+      assert(await read("balance()===0 && data.rooms.length===6"));
+    }
+    await tap("Topping");
+    await tap("Dive out");
+    await tap("Pause");
+    await tap("Title screen");
+    await tap("New game");
+    await tap("Start over");
+    assert(await read("toys.topping===0 && data.rooms.length===0 && !data.built"));
+    assert.deepEqual(errors, []);
+    console.log("Six rooms, creative controls, migration and free revisits OK");
+  } finally {
+    await p.close();
+  }
+}
 async function test() {
   const b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome", headless: true });
   try {
     await freeSwim(b);
     await expansion(b);
+    await palaceChecks(b);
     const result = await Promise.allSettled([run(b, true), run(b, false), storageChecks(b)]);
     for (const r of result) if (r.status === "rejected") throw r.reason;
   } finally {

@@ -354,7 +354,7 @@ const shells = [
   [4870, 170, 1],
   [4990, 1010, 0],
 ];
-const worldW = 5080,
+const worldW = 5110,
   worldH = 1120;
 const regrowMs = 45000,
   palaceCost = 5,
@@ -504,6 +504,7 @@ function menu() {
         data = fresh();
         autoTarget = null;
         undo.length = 0;
+        Object.assign(toys, freshToys());
         storeGame(true);
         start();
       },
