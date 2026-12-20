@@ -14,6 +14,10 @@ The owner decides creative direction and delivery scope. The maintainer keeps th
 
 For an exposed secret or personal information, stop distribution where authorized and alert the owner privately. Keep the material out of public issues. Arrange revocation or removal with the responsible owner and verify what remains public, including history. For lost progress, avoid making the damage worse. Browser-only data may be unrecoverable. Never promise restoration without evidence.
 
-For a broken core journey, hold the affected release, reproduce with synthetic progress and preserve a failing case. Recheck the original path, adjacent paths and the public result after an authorized fix. Update [verification](VERIFICATION.md) and the [change record](CHANGELOG.md). Record unresolved constraints and their next review trigger in the [roadmap](ROADMAP.md).
+For a broken core journey, hold the affected release, reproduce with synthetic progress and preserve a failing case. Recheck the original path, adjacent paths and the public result after an authorized fix. Update [verification](docs/engineering/VERIFICATION.md) and the [change record](CHANGELOG.md). Record unresolved constraints and their next review trigger in the [roadmap](docs/engineering/ROADMAP.md).
 
 These are event-driven responsibilities. The game has no monitoring service or background collection of player activity.
+
+## Recheck triggers
+
+Use [the findings](docs/engineering/VERIFICATION.md#findings-and-gaps) as the issue list. Start with F01–F04 for drawing or saving, F05–F10 for a player report and F11 for mixed versions, F12 for gem wording and F13 for resumed depth. [Recover these issues](docs/engineering/ROADMAP.md#next-development-review) on the next development request from the author. Keep release holds in force until the owner has evidence to revisit them. Reproduce the original condition, record a new result and check the adjacent recovery path before closing a finding. From any changed play instruction, trace the matching scenario, voice, requirement, source and evidence via [the guide](docs/engineering/index.md#map).

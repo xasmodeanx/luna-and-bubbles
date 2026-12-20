@@ -1,19 +1,24 @@
 # Reef adventure browser plan
 
-Use the [journeys](../../../CONOPS.md), [expected results](../../../VERIFICATION.md) and [voice checks](../../../VOICE.md). Record the tested commit, address, browser, window size, input, method and result. A failed check and an unrun check have different meanings.
+Use the [journeys](../../../docs/engineering/CONOPS.md), [expected results](../../../docs/engineering/VERIFICATION.md) and [voice checks](../../../docs/engineering/VOICE.md). Record the tested commit, address, browser, window size, input, method and result. A failed check and an unrun check have different meanings.
 
 ## Setup
 
 Use Node with Playwright resolvable by Node and Chrome installed. The [release record](../../../RELEASE.md#baseline) lists the tested versions. Install test tools separately from the public tree. Check availability with `node -p "require('playwright/package.json').version"`. Use disposable browser contexts, no personal saves, no extensions and no signed-in profiles.
 
-Run from the game root. The first command uses a file URL. Use the second only to test an authorized deployment. An isolated static server at a project subpath can replace the URL for rehearsal.
+Run from the game root. The default command uses a file URL.
 
 ```sh
 node playtest.cjs
+```
+
+Only for an authorized hosted replay, the following command runs the whole suite against the shared link. It writes and resets synthetic progress in fresh browser contexts. For a local rehearsal substitute the [isolated loopback address](../../../docs/engineering/index.md#commands). For a first-prize smoke check alone use [public entry](../../../ENGINEERING-BASELINE.md#public-entry).
+
+```sh
 node playtest.cjs https://xasmodeanx.github.io/luna-and-bubbles/
 ```
 
-Expect exit zero and successful output for the following groups. A missing browser is a blocked run. Preserve a sanitized failing step before changing anything.
+Expect exit zero for the local groups. The hosted comparison also needs a separate response and byte check. A missing browser is a blocked run. Preserve a sanitized failing step before changing anything.
 
 ## Automated replay
 
@@ -24,9 +29,13 @@ Expect exit zero and successful output for the following groups. A missing brows
 | Storage · S6 | 320 × 568. Try malformed JSON, a newer tab and unavailable storage. Check ordinary play preserves unreadable data, the older tab stops writing and temporary play remains possible. T05. |
 | Expansion · S2 to S5 | 360 × 760. Use synthetic saves and a fixed clock. Try 44,999 and 45,000 ms, then repeat to five from two clams. Check win and a refused purchase. Migrate an old ten-find palace, swim to the last clam and then to x = 5088, check the camera reaches 5110, pause, reload and swim west before using Home, buy music and guest rooms, revisit and reload. From another fixture buy the aquarium, feed fish and check an empty TV target recovers at refill. T03, T08 to T12, T43 and T49. |
 | Palace · S5 and S6 | 320 × 568. Start at the former limit with three rooms owned and 23 gems earned. Buy Moon Room, Starfish Cinema and Seashell Bakery. Check balances of six, three and zero. Switch seats and moon, cast three shots and replay, change each cupcake layer. Return, reload, revisit six rooms free and reset a disposable dive. T05, T10, T50, T51 and T52. |
-| Hosted · S7 | Repeat on the project URL. Confirm a fresh page needs no login, every asset loads with the expected bytes and the first action works. T06. |
+| Hosted · S7, separate run | Repeat on the project URL. Confirm a fresh page needs no login, every asset loads with the expected bytes and the first action works. T06. |
 
 Guided steering reads the game's own objective. A fixture can place Luna near a target. Neither proves independent navigation across the whole map. Assertions on state cannot establish what a person perceived.
+
+## Boundary and recovery checks
+
+Use the [isolated fixtures](../../../ENGINEERING-BASELINE.md#isolated-replays) for failed writes, reset, Undo and conflicting tabs. Repeat the [earnings, bottom-edge and quota probes](../../../ENGINEERING-BASELINE.md#additional-replays) before trusting the stored state. Repeat the [pickup boundary](../../../docs/engineering/VERIFICATION.md#pickup-boundary) independently of guided steering. Preserve the first failure and the recovery separately. A successful retry does not erase the prior outcome. For the all-empty TV test, distinguish reading the cue, setting an automatic target and actually swimming to that clam.
 
 ## Extra
 
@@ -46,4 +55,4 @@ This historical replay on the 2026-12-18 build uses a clean file export, Chrome 
 
 ## Records
 
-From the [entry point](../../../README.md), locate a rule, its rationale, a journey, an implementation location and the actual scope of evidence. Compare an older version in the change record. Ask a new reader what to do next. Check a narrow screen and a desktop. Follow the [maintenance instructions](../../../AGENTS.md) on a disposable copy. Simulate a changed condition and confirm the affected result would be marked stale. Preserve open experience findings until a person checks them.
+From the [entry point](../../../README.md), locate a rule, its rationale, a journey, an implementation location and the actual scope of evidence. Compare an older version in the change record. Have a new maintainer recover an issue from [the author’s next development review](../../../docs/engineering/ROADMAP.md#next-development-review), then locate the [assurance summary](../../../docs/engineering/VERIFICATION.md#assurance-by-obligation). Ask what to do next. Check a narrow screen and a desktop. Follow the [maintenance instructions](../../../AGENTS.md) on a disposable copy. Simulate a changed condition and confirm the affected result would be marked stale. Preserve open experience findings until a person checks them.
