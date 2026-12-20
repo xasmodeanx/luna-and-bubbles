@@ -1,5 +1,11 @@
 # Changes to the reef
 
+## Record sources
+
+The engineering review on 2026-12-19 moved eight records under the [engineering guide](docs/engineering/index.md). The eight superseded root manuals were retired after updating their callers. The [inventory comparison](ENGINEERING-BASELINE.md#inventory-reconciliation) explains the routes and preserves their history. Game files, hosting and the save format are unchanged. The [intake](ENGINEERING-BASELINE.md) separates the observed build from original decisions and earlier checks.
+
+At [582ce6b](https://github.com/xasmodeanx/luna-and-bubbles/tree/582ce6bee0703570d46c7725a85ad425b2657d68/) keep the [decision wording](https://github.com/xasmodeanx/luna-and-bubbles/blob/582ce6bee0703570d46c7725a85ad425b2657d68/DESIGN.md), [52 obligations](https://github.com/xasmodeanx/luna-and-bubbles/blob/582ce6bee0703570d46c7725a85ad425b2657d68/REQUIREMENTS.md), [original T01–T52 procedures, results and gaps](https://github.com/xasmodeanx/luna-and-bubbles/blob/582ce6bee0703570d46c7725a85ad425b2657d68/VERIFICATION.md), [backlog](https://github.com/xasmodeanx/luna-and-bubbles/blob/582ce6bee0703570d46c7725a85ad425b2657d68/ROADMAP.md) and [browser plan](https://github.com/xasmodeanx/luna-and-bubbles/blob/582ce6bee0703570d46c7725a85ad425b2657d68/tests/qa-browser/reef/QA_PLAN.md). Historical evidence applies to the tested files and method only. A changed rule, implementation, test or environment needs a new result. No prior observation establishes family acceptance.
+
 ## 2026-12-19 · Three new rooms and a longer swim
 
 The Moon Room, Starfish Cinema and Seashell Bakery join the original three optional rooms. Each costs three gems once. Buy in any order, then visit for free. Room ownership uses the existing save. Moon settings, movies and cupcake designs reset on reload. Close old tabs before playing to avoid older versions dropping new room names.
@@ -35,7 +41,7 @@ The [previous inventory](https://github.com/xasmodeanx/luna-and-bubbles/blob/e93
 
 The [launch record](https://github.com/xasmodeanx/luna-and-bubbles/blob/2b7c676b52cde31e0ba6b0d11d16ddbafd1df3c9/DESIGN.md), [pickup record](https://github.com/xasmodeanx/luna-and-bubbles/blob/b2ef5245163bd02a97aa09708b08e7a1967912e6/DESIGN.md) and [expanded record](https://github.com/xasmodeanx/luna-and-bubbles/blob/8c6e70a2ef1fd72eb82add79134d8e43c6e6c399/DESIGN.md) preserve the original wording, reasons and complete regression routes.
 
-* REEF-01, REEF-02, REEF-04, REEF-05 and REEF-06 survive from launch. REEF-07 carries the free-swim fix. REEF-08, REEF-09 and REEF-10 began with the expansion settings. Their exercises remain in [verification](VERIFICATION.md).
+* REEF-01, REEF-02, REEF-04, REEF-05 and REEF-06 survive from launch. REEF-07 carries the free-swim fix. REEF-08, REEF-09 and REEF-10 began with the expansion settings. Their exercises remain in [verification](docs/engineering/VERIFICATION.md).
 * The former REEF-03 read “Five different clam pickups shall unlock building regardless of gem color.” Its exercise counted unique finds. The request for regrowth and more rooms led to five pickups from any source. The earlier exercise alone cannot verify a refill. T03 and T09 now cover repeats and time separately.
 * The expansion's REEF-11 read “Building the palace shall spend five gems and win the adventure.” Keep the spend under REEF-11. REEF-12 takes the win so a missing celebration cannot hide behind correct arithmetic. T11 and T12 separate the results. REEF-49 preserves continued collecting.
 * REEF-13 through REEF-48 make the creative brief traceable. The [decision record](DESIGN.md) preserves corrections and tentative ideas. Recording a choice here changes no shipped behavior.

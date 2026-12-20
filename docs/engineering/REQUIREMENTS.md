@@ -1,10 +1,11 @@
-# Reef requirements
+# Luna and Bubbles — Requirements
 
-These are the current commitments. **Partial** flags an incomplete or uncertain match in the game. A row without that label can still need testing. See [evidence by number](VERIFICATION.md) and [open decisions](ROADMAP.md).
+- **Scope** The current 52 inherited obligations for the six-room game. Partial means a known gap or unresolved match. An unmarked row still needs evidence.
+- **Status** current
+- **Basis** [Design decisions D1–D9](../../DESIGN.md), [journeys](CONOPS.md) and [original records](../../CHANGELOG.md#record-sources).
+- **Format** 1
 
-A pickup is one gem collected, including a refill. A discovery is a distinct clam. Ready means the gem is available now. A player's balance is the number left to spend. The site offers building after five pickups until the palace is built. The first story ruby and a color-independent price are compatible.
-
-## Current
+## Requirements
 
 | ID | Requirement | In plain English | Why it matters |
 | --- | --- | --- | --- |
@@ -15,7 +16,7 @@ A pickup is one gem collected, including a refill. A discovery is a distinct cla
 | REEF-05 | The game shall retain progress locally when browser storage is available. | Return to this browser with saving available to continue the dive, picture and clue. | Let players take breaks. |
 | REEF-06 | The game shall load from a static project URL. | Open the shared game link directly. | Keep the same entry point on different devices. |
 | REEF-07 | After the first ruby, each unopened clam shall award its gem on contact regardless of the navigation marker. | After the ruby, swim into any fresh clam even if the arrow points away. | Players can explore in their own order. |
-| REEF-08 | The explorable world shall extend to 5110 by 1120 logical pixels. | Swim across 5110 game pixels and down 1120. | Add about three feet of room to swim east. |
+| REEF-08 | The explorable world shall extend to 5110 by 1120 logical pixels. | Explore a map 5110 pixels wide and 1120 deep. Luna stops short of its edges. | Add about three feet of room to swim east. |
 | REEF-09 | A collected clam shall replenish after 45 seconds. | Wait 45 seconds for a clam to grow another gem. | Support repeat dives. |
 | REEF-10 | Each of six additional rooms shall cost three gems once. | Each of the six extra rooms takes three gems the first time only. | Give later finds a purpose. |
 | REEF-11 | Building the palace shall spend five gems. | Pay five gems to build Moonlight Palace. | The balance must show what remains for rooms. |
@@ -61,10 +62,20 @@ A pickup is one gem collected, including a refill. A discovery is a distinct cla
 | REEF-51 | Starfish Cinema shall play a movie with the player's choice of Bubbles or Sharky in each scene. | Pick a friend for each part and watch the movie. | Let the player direct the buddies' tricks. |
 | REEF-52 | Seashell Bakery shall let the player decorate a shell-shaped cupcake. | Choose decorations for your shell cupcake. | Make a treat that looks the way you like. |
 
-## Lineage
+### Reading the rules
 
-REEF-01 through REEF-11 carry forward the [earlier inventory and checks](CHANGELOG.md#rule-history). REEF-03 replaced the distinct-clam restriction. REEF-11 keeps the price and REEF-12 inherits the win. REEF-13 through REEF-49 recover design decisions and the continued play request. [Design](DESIGN.md) distinguishes the owner's brief, creative direction, play feedback and build choices. REEF-08 and REEF-10 keep their IDs as the length and room count change. REEF-50 through REEF-52 cover the new activities. The scale, refill interval and price are build choices.
+Use the same ID in the [verification matrix](VERIFICATION.md#verification-matrix). A pickup counts once each time a gem is taken, including a refill. A discovery counts each distinct clam once. The balance is what remains after purchases. REEF-32 specifies the first story ruby. REEF-03 sets no color quota. REEF-02 covers navigation. The desk needs a pointer under [C4](CONSTRAINTS.md).
 
-## Open and retired
+The precise dimensions, interval and prices are inherited build policy. Luna chose the longer swim, replenishing treasure, building at five and the three further room ideas. Keep the experience requests distinct from the implementation numbers. One displayed picture, customization beyond colors and storytelling detail remain [open](ROADMAP.md#open-work). The tentative guest room and eels appear in the game. Neither is a mandatory step. No ID has been retired or reassigned.
 
-No active requirement depends on buying a guest room, encountering an eel or finding thirty clams. The number of pictures on display and the extent of appearance changes beyond color remain open. See [the roadmap](ROADMAP.md). The former unique-pickup condition and the superseded gear colors are historical only. No ID has been retired or reused.
+## History
+
+| Revision | Affected ID | Previous wording | Change and reason | Source |
+| --- | --- | --- | --- | --- |
+| 8c6e70a | REEF-03 | Five different clam pickups shall unlock building regardless of gem color. | Repeats now count so growing gems can fund the palace. The old distinct-only check cannot establish regrowth. | [Expansion](../../CHANGELOG.md#rule-history) and [D4](../../DESIGN.md#d4) |
+| e93cadc | REEF-11 | Building the palace shall spend five gems and win the adventure. | Keep the debit here. Split the separate win into REEF-12 so each has its own outcome. | [Prior wording](../../CHANGELOG.md#rule-history) |
+| e93cadc | REEF-12 | Win was part of REEF-11. | Record the win independently of subtraction. Continued collecting has its own REEF-49. | [D5](../../DESIGN.md#d5) |
+| 582ce6b | REEF-08 | The explorable world shall extend to 5080 by 1120 logical pixels. | Add 30 logical pixels east for the requested longer swim. The estimate of three feet uses the chosen sprite scale. | [D4](../../DESIGN.md#d4) |
+| 582ce6b | REEF-10 | Each of three additional rooms shall cost three gems once. | Same price, six rooms. REEF-50, REEF-51 and REEF-52 cover the three new activities. | [D8](../../DESIGN.md#d8) and [D9](../../DESIGN.md#d9) |
+| Format 1 adoption | REEF-01 through REEF-52 | [Immutable pre-conversion inventory](../../CHANGELOG.md#record-sources) | All 52 formal rules, reasons and 12 Partial labels retained. One explanation clarified below. No aliases or retirements found. Findings do not change the brief. | [Intake](../../ENGINEERING-BASELINE.md) |
+| Map clarification | REEF-08 | Swim across 5110 game pixels and down 1120. | These numbers describe world dimensions. The diver has margins. The formal limit, extra distance and all positions remain unchanged. | [Movement](ARCHITECTURE.md#movement-and-choices) |
